@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El control aparece desde abajo con un pequeño rebote -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:ordering="sequential">
+
+    <!-- Se esconde al instante mientras se dibuja la G -->
+    <objectAnimator
+        android:duration="1"
+        android:propertyName="translateY"
+        android:valueFrom="0"
+        android:valueTo="22"
+        android:valueType="floatType" />
+
+    <objectAnimator
+        android:duration="500"
+        android:interpolator="@android:interpolator/overshoot"
+        android:propertyName="translateY"
+        android:startOffset="600"
+        android:valueFrom="22"
+        android:valueTo="0"
+        android:valueType="floatType" />
+</set>

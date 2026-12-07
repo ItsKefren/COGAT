@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_launcher_foreground">
+
+    <target
+        android:name="g_path"
+        android:animation="@animator/anim_g_trim" />
+
+    <target
+        android:name="pad"
+        android:animation="@animator/anim_pad_up" />
+
+    <target
+        android:name="bell"
+        android:animation="@animator/anim_bell" />
+
+    <target
+        android:name="sparkle"
+        android:animation="@animator/anim_sparkle" />
+</animated-vector>

@@ -1,0 +1,210 @@
+package com.gamealerts.app
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
+class MonitorState(context: Context) {
+
+    private val prefs = context.getSharedPreferences(
+        "monitor_state",
+        Context.MODE_PRIVATE
+    )
+
+    fun guardarEpic(total: Int, estado: String) {
+        prefs.edit()
+            .putInt("epic_total", total)
+            .putString("epic_estado", estado)
+            .apply()
+    }
+
+    fun guardarSteam(total: Int, estado: String) {
+        prefs.edit()
+            .putInt("steam_total", total)
+            .putString("steam_estado", estado)
+            .apply()
+    }
+
+    fun guardarEpicGames(games: List<EpicGame>) {
+        val array = JSONArray()
+
+        games.forEach { game ->
+            val item = JSONObject()
+
+            item.put("id", game.id)
+            item.put("name", game.name)
+            item.put("image", game.image)
+            item.put("url", game.url)
+            item.put("startDate", game.startDate)
+            item.put("endDate", game.endDate)
+            item.put("upcoming", game.upcoming)
+            item.put("description", game.description)
+            item.put("originalPrice", game.originalPrice)
+            item.put("finalPrice", game.finalPrice)
+
+            array.put(item)
+        }
+
+        prefs.edit()
+            .putString("epic_games", array.toString())
+            .apply()
+    }
+        fun guardarSteamGames(games: List<SteamGame>) {
+        val array = JSONArray()
+
+        games.forEach { game ->
+            val item = JSONObject()
+
+            item.put("id", game.id)
+            item.put("packageId", game.packageId)
+            item.put("name", game.name)
+            item.put("image", game.image)
+            item.put("url", game.url)
+
+            array.put(item)
+        }
+
+        prefs.edit()
+            .putString("steam_games", array.toString())
+            .apply()
+    }
+
+    fun obtenerEpicGames(): List<EpicGame> {
+        val json = prefs.getString("epic_games", null)
+            ?: return emptyList()
+
+        val array = JSONArray(json)
+        val games = mutableListOf<EpicGame>()
+
+        for (i in 0 until array.length()) {
+            val item = array.getJSONObject(i)
+
+            games.add(
+                EpicGame(
+                    id = item.optString("id"),
+                    name = item.optString("name"),
+                    image = item.optString("image"),
+                    url = item.optString("url"),
+                    startDate = item.optString("startDate"),
+                    endDate = item.optString("endDate"),
+                    upcoming = item.optBoolean("upcoming"),
+                    description = item.optString("description"),
+                    originalPrice = item.optString("originalPrice"),
+                    finalPrice = item.optString("finalPrice")
+                )
+            )
+        }
+
+        return games
+    }
+        fun obtenerSteamGames(): List<SteamGame> {
+        val json = prefs.getString("steam_games", null)
+            ?: return emptyList()
+
+        val array = JSONArray(json)
+        val games = mutableListOf<SteamGame>()
+
+        for (i in 0 until array.length()) {
+            val item = array.getJSONObject(i)
+
+            games.add(
+                SteamGame(
+                    id = item.optString("id"),
+                    packageId = item.optString("packageId"),
+                    name = item.optString("name"),
+                    image = item.optString("image"),
+                    url = item.optString("url")
+                )
+            )
+        }
+
+        return games
+    }
+
+    fun obtenerEpicTotal(): Int =
+        prefs.getInt("epic_total", 0)
+
+    fun obtenerSteamTotal(): Int =
+        prefs.getInt("steam_total", 0)
+
+    fun obtenerEpicEstado(): String =
+        prefs.getString(
+            "epic_estado",
+            "Esperando consulta"
+        )!!
+
+    fun obtenerSteamEstado(): String =
+        prefs.getString(
+            "steam_estado",
+            "Esperando consulta"
+        )!!
+
+    fun marcarConsulta() {
+        prefs.edit()
+            .putLong("ultima_consulta", System.currentTimeMillis())
+            .apply()
+    }
+
+    fun obtenerUltimaConsulta(): Long =
+        prefs.getLong("ultima_consulta", 0L)
+
+    fun guardarOfertas(deals: List<SteamDeal>) {
+        val array = JSONArray()
+
+        deals.forEach { deal ->
+            val item = JSONObject()
+
+            item.put("id", deal.id)
+            item.put("name", deal.name)
+            item.put("image", deal.image)
+            item.put("url", deal.url)
+            item.put("discount", deal.discount)
+            item.put("originalPrice", deal.originalPrice)
+            item.put("finalPrice", deal.finalPrice)
+
+            array.put(item)
+        }
+
+        prefs.edit()
+            .putString("steam_deals", array.toString())
+            .putLong("ofertas_consulta", System.currentTimeMillis())
+            .apply()
+    }
+
+    fun obtenerOfertas(): List<SteamDeal> {
+        val json = prefs.getString("steam_deals", null)
+            ?: return emptyList()
+
+        val array = JSONArray(json)
+        val deals = mutableListOf<SteamDeal>()
+
+        for (i in 0 until array.length()) {
+            val item = array.getJSONObject(i)
+
+            deals.add(
+                SteamDeal(
+                    id = item.optString("id"),
+                    name = item.optString("name"),
+                    image = item.optString("image"),
+                    url = item.optString("url"),
+                    discount = item.optInt("discount"),
+                    originalPrice = item.optString("originalPrice"),
+                    finalPrice = item.optString("finalPrice")
+                )
+            )
+        }
+
+        return deals
+    }
+
+    fun obtenerUltimaConsultaOfertas(): Long =
+        prefs.getLong("ofertas_consulta", 0L)
+
+    /** Cambia cada vez que se guardan datos, para saber si hay que redibujar. */
+    fun firma(): String =
+        (prefs.getString("epic_games", "") ?: "") +
+        (prefs.getString("steam_games", "") ?: "") +
+        (prefs.getString("steam_deals", "") ?: "") +
+        obtenerEpicEstado() +
+        obtenerSteamEstado()
+}

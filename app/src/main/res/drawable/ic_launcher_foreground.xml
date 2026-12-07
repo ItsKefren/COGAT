@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Anillo tenue -->
+    <path
+        android:name="ring"
+        android:pathData="M20,54a34,34 0 1 0 68,0a34,34 0 1 0 -68,0"
+        android:strokeAlpha="0.6"
+        android:strokeColor="#4A3A8C"
+        android:strokeWidth="0.8" />
+
+    <!-- Brillito -->
+    <group
+        android:name="sparkle"
+        android:pivotX="46"
+        android:pivotY="21.5">
+        <path
+            android:fillColor="#D6C8FF"
+            android:pathData="M46,17.9 L46.71,20.79 L49.6,21.5 L46.71,22.21 L46,25.1 L45.29,22.21 L42.4,21.5 L45.29,20.79 Z" />
+    </group>
+
+    <!-- La "G" -->
+    <path
+        android:name="g_path"
+        android:pathData="M62,31 H41 A11,11 0 0 0 30,42 V48 A11,11 0 0 0 41,59 H59 A11,11 0 0 0 70,48 V46 H49"
+        android:strokeLineCap="butt"
+        android:strokeLineJoin="round"
+        android:strokeWidth="10">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="72"
+                android:endY="66"
+                android:startX="26"
+                android:startY="26"
+                android:type="linear">
+                <item
+                    android:color="#D6C8FF"
+                    android:offset="0" />
+                <item
+                    android:color="#7A4BFF"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Campana -->
+    <group
+        android:name="bell"
+        android:pivotX="75"
+        android:pivotY="26">
+        <path
+            android:fillColor="#F1EAFF"
+            android:pathData="M69.4,29.2 A5.6,5.6 0 0 1 80.6,29.2 L80.6,33.2 L82.2,35.2 H67.8 L69.4,33.2 Z" />
+        <path
+            android:pathData="M72.6,38 H77.4"
+            android:strokeColor="#F1EAFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.7" />
+    </group>
+
+    <!-- Control de videojuegos -->
+    <group android:name="pad">
+        <path
+            android:fillColor="#0D0A17"
+            android:pathData="M40,61 H60 A6,6 0 0 1 66,67 V70 A6,6 0 0 1 60,76 L58.5,76 L56,79 H44 L41.5,76 H40 A6,6 0 0 1 34,70 V67 A6,6 0 0 1 40,61 Z"
+            android:strokeColor="#C2AEFF"
+            android:strokeLineJoin="round"
+            android:strokeWidth="1.3" />
+        <path
+            android:pathData="M38.6,67.5 H44.6"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.7" />
+        <path
+            android:pathData="M41.6,64.5 V70.5"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.7" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M55.85,65.6a1.35,1.35 0 1 0 2.7,0a1.35,1.35 0 1 0 -2.7,0" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M53.05,69a1.35,1.35 0 1 0 2.7,0a1.35,1.35 0 1 0 -2.7,0" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M59.25,69a1.35,1.35 0 1 0 2.7,0a1.35,1.35 0 1 0 -2.7,0" />
+    </group>
+</vector>

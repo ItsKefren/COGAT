@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GameAlerts</string>
+
+    <!-- Encabezado -->
+    <string name="app_label">GAMEALERTS</string>
+    <string name="version">V 3.0</string>
+    <string name="hero_kicker">MONITOR DE PROMOCIONES</string>
+    <string name="hero_title">Juegos gratis. Cero oportunidades perdidas.</string>
+    <string name="preparando_monitor">Preparando monitor…</string>
+    <string name="sin_consulta">Aún sin consultas</string>
+    <string name="actualizar_ahora">Actualizar ahora</string>
+    <string name="esperando_consulta">Esperando consulta</string>
+
+    <!-- Resumen -->
+    <string name="gratis_ahora">Gratis ahora</string>
+    <string name="proximas">Próximas</string>
+    <string name="ofertas">Ofertas</string>
+    <string name="cero">0</string>
+
+    <!-- Pestañas y filtros -->
+    <string name="tab_gratis">Gratis</string>
+    <string name="tab_ofertas">Ofertas</string>
+    <string name="tab_historial">Historial</string>
+    <string name="filtro_todos">Todos</string>
+    <string name="filtro_epic">Epic</string>
+    <string name="filtro_steam">Steam</string>
+
+    <!-- Pie -->
+    <string name="pie">GAMEALERTS • TU CENTRO DE JUEGOS</string>
+</resources>
