@@ -2,8 +2,11 @@
 <resources>
     <style name="Theme.App" parent="android:Theme.Material">
         <item name="android:colorPrimary">@color/primary</item>
+        <item name="android:colorAccent">@color/primary</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
+
+    <style name="Theme.App.Splash" parent="Theme.App" />
 </resources>

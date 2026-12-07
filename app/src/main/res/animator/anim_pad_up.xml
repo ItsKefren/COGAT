@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- El control aparece desde abajo con un pequeño rebote -->
 <set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:ordering="sequential">
+    android:ordering="sequentially">
 
     <!-- Se esconde al instante mientras se dibuja la G -->
     <objectAnimator

@@ -28,8 +28,6 @@ class SplashActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private var yaAbierta = false
 
-    private val abrirApp = Runnable { abrirPrincipal() }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -195,7 +193,7 @@ class SplashActivity : Activity() {
         entrarTexto(subtitulo, 1200L, 24)
         entrarTexto(version, 1400L, 18)
 
-        handler.postDelayed(abrirApp, 2700L)
+        handler.postDelayed({ abrirPrincipal() }, 2700L)
     }
 
     private fun pulsar(vista: View, retraso: Long) {
