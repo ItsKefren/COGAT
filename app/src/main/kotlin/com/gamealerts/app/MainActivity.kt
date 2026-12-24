@@ -68,7 +68,7 @@ class MainActivity : Activity() {
     // 0 = Gratis, 1 = Ofertas, 2 = Historial
     private var pestana = 0
 
-    // 0 = Todos, 1 = Epic, 2 = Steam
+    // 0 = Todos, 1 = Epic, 2 = Steam, 3 = GOG, 4 = Keys
     private var filtro = 0
 
     // Para redibujar las tarjetas solo cuando algo cambia.
@@ -150,7 +150,9 @@ class MainActivity : Activity() {
         chips = listOf(
             findViewById(R.id.chip_todos),
             findViewById(R.id.chip_epic),
-            findViewById(R.id.chip_steam)
+            findViewById(R.id.chip_steam),
+            findViewById(R.id.chip_gog),
+            findViewById(R.id.chip_keys)
         )
 
         tabs.forEachIndexed { indice, vista ->
@@ -188,9 +190,9 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
 
-        // En primer plano consulta la propia app; el trabajo periódico
-        // en segundo plano se cancela para no duplicar avisos.
-        Programador.cancelarSegundoPlano(applicationContext)
+        // El trabajo periódico queda siempre programado, aunque la app
+        // se cierre de golpe.
+        Programador.programarSegundoPlano(applicationContext)
 
         handler.removeCallbacks(consultaRunnable)
         handler.post(consultaRunnable)
@@ -204,8 +206,6 @@ class MainActivity : Activity() {
 
         handler.removeCallbacks(consultaRunnable)
         handler.removeCallbacks(actualizarRunnable)
-
-        Programador.programarSegundoPlano(applicationContext)
     }
 
     // ---------------------------------------------------------------
@@ -234,7 +234,7 @@ class MainActivity : Activity() {
         estadoEpic.text =
             "● Epic Games · $estadoDeEpic · ${epic.size} promociones"
         estadoSteam.text =
-            "● Steam · $estadoDeSteam · ${steam.size} promociones"
+            "● Steam, GOG y keys · $estadoDeSteam · ${steam.size} promociones"
         estadoEpic.setTextColor(colorEstado(estadoDeEpic))
         estadoSteam.setTextColor(colorEstado(estadoDeSteam))
 
@@ -371,7 +371,7 @@ class MainActivity : Activity() {
 
         val delSteam = steam.map { game ->
             ItemGratis(
-                plataforma = "STEAM",
+                plataforma = game.tienda,
                 id = game.id,
                 nombre = game.name,
                 imagen = game.image,
@@ -402,6 +402,8 @@ class MainActivity : Activity() {
         lista = when (filtro) {
             1 -> lista.filter { it.plataforma == "EPIC" }
             2 -> lista.filter { it.plataforma == "STEAM" }
+            3 -> lista.filter { it.plataforma == "GOG" }
+            4 -> lista.filter { it.plataforma == "KEY" }
             else -> lista
         }
 
@@ -444,7 +446,7 @@ class MainActivity : Activity() {
 
         fila.addView(
             pildora(
-                if (item.plataforma == "EPIC") "EPIC GAMES" else "STEAM",
+                nombreTienda(item.plataforma).uppercase(),
                 "#B9A5FF",
                 "#352C55"
             )
@@ -542,7 +544,7 @@ class MainActivity : Activity() {
 
         contenedor.addView(
             texto(
-                "Juegos de Steam con $minimo% o más de descuento. " +
+                "Juegos de Steam, GOG y Epic con $minimo% o más de descuento. " +
                     "Son ofertas de pago, aparte de los juegos gratis. " +
                     "Puedes cambiar el mínimo en Ajustes.",
                 "#AAA4BA",
@@ -581,7 +583,7 @@ class MainActivity : Activity() {
 
             fila.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
 
-            fila.addView(texto("STEAM", "#B9A5FF", 11f, negrita = true))
+            fila.addView(texto(nombreTienda(oferta.tienda).uppercase(), "#B9A5FF", 11f, negrita = true))
 
             cuerpo.addView(fila)
 
@@ -621,6 +623,8 @@ class MainActivity : Activity() {
         val lista = when (filtro) {
             1 -> todas.filter { it.plataforma == "EPIC" }
             2 -> todas.filter { it.plataforma == "STEAM" }
+            3 -> todas.filter { it.plataforma == "GOG" }
+            4 -> todas.filter { it.plataforma == "KEY" }
             else -> todas
         }
 
@@ -686,7 +690,7 @@ class MainActivity : Activity() {
 
             datos.addView(
                 texto(
-                    (if (entrada.plataforma == "EPIC") "Epic Games" else "Steam") +
+                    nombreTienda(entrada.plataforma) +
                         " · detectado el ${formatearMillis(entrada.detectado)}",
                     "#AAA4BA",
                     12f,

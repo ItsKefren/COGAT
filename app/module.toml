@@ -54,7 +54,11 @@ minSdk = 26
 targetSdk = 36
 manifest = "src/main/AndroidManifest.xml"
 versionCode = 4
+<<<<<<< HEAD
 versionName = "3.1"
+=======
+versionName = "4.0"
+>>>>>>> branch 'main' of https://github.com/ItsKefren/GameAlerts
 isApplication = true
 manifestPlaceholders = []
 buildConfigFields = []

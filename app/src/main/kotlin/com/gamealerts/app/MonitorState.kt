@@ -122,6 +122,7 @@ class MonitorState(context: Context) {
             item.put("name", game.name)
             item.put("image", game.image)
             item.put("url", game.url)
+            item.put("tienda", game.tienda)
 
             array.put(item)
         }
@@ -175,7 +176,8 @@ class MonitorState(context: Context) {
                     packageId = item.optString("packageId"),
                     name = item.optString("name"),
                     image = item.optString("image"),
-                    url = item.optString("url")
+                    url = item.optString("url"),
+                    tienda = item.optString("tienda", "STEAM")
                 )
             )
         }
@@ -239,6 +241,7 @@ class MonitorState(context: Context) {
             item.put("discount", deal.discount)
             item.put("originalPrice", deal.originalPrice)
             item.put("finalPrice", deal.finalPrice)
+            item.put("tienda", deal.tienda)
 
             array.put(item)
         }
@@ -267,7 +270,8 @@ class MonitorState(context: Context) {
                     url = item.optString("url"),
                     discount = item.optInt("discount"),
                     originalPrice = item.optString("originalPrice"),
-                    finalPrice = item.optString("finalPrice")
+                    finalPrice = item.optString("finalPrice"),
+                    tienda = item.optString("tienda", "STEAM")
                 )
             )
         }

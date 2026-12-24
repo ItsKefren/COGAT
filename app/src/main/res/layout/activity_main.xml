@@ -314,8 +314,8 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingEnd="16dp"
-                android:paddingStart="16dp"
+                android:paddingEnd="11dp"
+                android:paddingStart="11dp"
                 android:text="@string/filtro_todos"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -324,12 +324,12 @@
                 android:id="@+id/chip_epic"
                 android:layout_width="wrap_content"
                 android:layout_height="34dp"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="5dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingEnd="16dp"
-                android:paddingStart="16dp"
+                android:paddingEnd="11dp"
+                android:paddingStart="11dp"
                 android:text="@string/filtro_epic"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -338,15 +338,16 @@
                 android:id="@+id/chip_steam"
                 android:layout_width="wrap_content"
                 android:layout_height="34dp"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="5dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingEnd="16dp"
-                android:paddingStart="16dp"
+                android:paddingEnd="11dp"
+                android:paddingStart="11dp"
                 android:text="@string/filtro_steam"
                 android:textSize="13sp"
                 android:textStyle="bold" />
+<<<<<<< HEAD
 
             <TextView
                 android:id="@+id/chip_gog"
@@ -359,6 +360,32 @@
                 android:paddingEnd="16dp"
                 android:paddingStart="16dp"
                 android:text="@string/filtro_gog"
+=======
+            <TextView
+                android:id="@+id/chip_gog"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginStart="5dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingEnd="11dp"
+                android:paddingStart="11dp"
+                android:text="@string/filtro_gog"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/chip_keys"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginStart="5dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingEnd="11dp"
+                android:paddingStart="11dp"
+                android:text="@string/filtro_keys"
+>>>>>>> branch 'main' of https://github.com/ItsKefren/GameAlerts
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>

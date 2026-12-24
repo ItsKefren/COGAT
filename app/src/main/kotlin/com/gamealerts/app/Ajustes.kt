@@ -22,6 +22,13 @@ class Ajustes(context: Context) {
         get() = prefs.getBoolean("avisar_gog", true)
         set(v) = prefs.edit().putBoolean("avisar_gog", v).apply()
 
+<<<<<<< HEAD
+=======
+    var avisarKeys: Boolean
+        get() = prefs.getBoolean("avisar_keys", true)
+        set(v) = prefs.edit().putBoolean("avisar_keys", v).apply()
+
+>>>>>>> branch 'main' of https://github.com/ItsKefren/GameAlerts
     /** Avisar cuando una promo "próxima" de Epic pasa a estar activa. */
     var avisarActivacion: Boolean
         get() = prefs.getBoolean("avisar_activacion", true)
@@ -38,12 +45,12 @@ class Ajustes(context: Context) {
 
     /** Avisos de ofertas con gran descuento (apagado por defecto). */
     var avisarOfertas: Boolean
-        get() = prefs.getBoolean("avisar_ofertas", false)
-        set(v) = prefs.edit().putBoolean("avisar_ofertas", v).apply()
+        get() = prefs.getBoolean("avisar_ofertas_v4", true)
+        set(v) = prefs.edit().putBoolean("avisar_ofertas_v4", v).apply()
 
     var descuentoMinimo: Int
-        get() = prefs.getInt("descuento_minimo", 80)
-        set(v) = prefs.edit().putInt("descuento_minimo", v).apply()
+        get() = prefs.getInt("descuento_min_v4", 90)
+        set(v) = prefs.edit().putInt("descuento_min_v4", v).apply()
 
     /** Cada cuántos minutos consulta en segundo plano (mínimo 15). */
     var frecuenciaMinutos: Int

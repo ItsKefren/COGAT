@@ -8,7 +8,8 @@ data class SteamGame(
     val packageId: String,
     val name: String,
     val image: String,
-    val url: String
+    val url: String,
+    val tienda: String = "STEAM"
 )
 
 data class SteamDeal(
@@ -18,10 +19,12 @@ data class SteamDeal(
     val url: String,
     val discount: Int,
     val originalPrice: String,
-    val finalPrice: String
+    val finalPrice: String,
+    val tienda: String = "STEAM"
 )
 
 class SteamApi {
+<<<<<<< HEAD
 
     /**
      * Juegos que ahora mismo están al 100 % de descuento.
@@ -37,7 +40,15 @@ class SteamApi {
         ofertas(leerFilas(Http.leerTexto(URL_OFERTAS)), minDiscount)
 
     companion object {
+=======
+    fun getFreeGames(): List<SteamGame> {
+        // infinite=1 es lo que hace que Steam devuelva results_html.
+        val html = JSONObject(Red.leer(
+            "https://store.steampowered.com/search/results/?specials=1&maxprice=free&infinite=1&count=100&cc=CO"
+        )).getString("results_html")
+>>>>>>> branch 'main' of https://github.com/ItsKefren/GameAlerts
 
+<<<<<<< HEAD
         // Juegos (category1=998) con descuento. Hace falta infinite=1: sin eso
         // Steam responde con otro formato, sin results_html, y la lista sale vacía.
         private const val BASE =
@@ -149,5 +160,17 @@ class SteamApi {
 
             return filas
         }
+=======
+        return html.split("data-ds-appid=\"").drop(1).mapNotNull { row ->
+            val id = row.substringBefore("\"")
+            val name = Regex("<span class=\"title\">(.*?)</span>").find(row)?.groupValues?.get(1)
+            if (name == null || !id.all { it.isDigit() } || !row.contains("data-discount=\"100\"")) null
+            else SteamGame(
+                id, id, android.text.Html.fromHtml(name, 0).toString(),
+                "https://cdn.akamai.steamstatic.com/steam/apps/$id/header.jpg",
+                "https://store.steampowered.com/app/$id/"
+            )
+        }.distinctBy { it.id }
+>>>>>>> branch 'main' of https://github.com/ItsKefren/GameAlerts
     }
 }
