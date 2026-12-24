@@ -105,45 +105,50 @@ class GameWorker(
 
     private fun consultarSteam(ajustes: Ajustes): Boolean {
         val state = MonitorState(applicationContext)
+        val previos = state.obtenerSteamGames()
+        var fallos = ""
 
-        return try {
-            val games = SteamApi().getFreeGames()
-
-            state.guardarSteam(games.size, "Conectado")
-            state.guardarSteamGames(games)
-
-            Historial(applicationContext).registrarSteam(games)
-
-            val newGames = SteamHistory(applicationContext).findNewGames(games)
-
-            Log.d(
-                "GameAlerts",
-                "Steam: ${games.size} promociones, ${newGames.size} nuevas"
-            )
-
-            if (ajustes.avisarSteam) {
-                val reclamados = Reclamados(applicationContext)
-
-                newGames
-                    .filter { !reclamados.esReclamado(Reclamados.claveSteam(it.id)) }
-                    .forEach { game ->
-                        Notificador.enviar(
-                            context = applicationContext,
-                            canal = Notificador.CANAL_GRATIS,
-                            id = "steam-${game.id}".hashCode(),
-                            titulo = "¡Nuevo juego gratis en Steam!",
-                            texto = "${game.name} tiene una promoción gratuita en Steam.",
-                            url = game.url
-                        )
-                    }
+        // Si una fuente falla, se conserva lo último que se vio de ella.
+        fun fuente(tienda: String, consulta: () -> List<SteamGame>): List<SteamGame> =
+            try {
+                consulta()
+            } catch (e: Exception) {
+                Log.e("GameAlerts", "Error consultando $tienda", e)
+                fallos += " ${nombreTienda(tienda)}"
+                previos.filter { it.tienda == tienda }
             }
 
-            true
-        } catch (e: Exception) {
-            state.guardarSteam(state.obtenerSteamTotal(), "Error de conexión")
-            Log.e("GameAlerts", "Error consultando Steam", e)
-            false
-        }
+        val games = fuente("STEAM") { SteamApi().getFreeGames() } +
+            fuente("GOG") { GogApi.getFreeGames() } +
+            fuente("KEY") { KeysApi.getGiveaways() }
+
+        state.guardarSteam(games.size, if (fallos.isEmpty()) "Conectado" else "Error en$fallos")
+        state.guardarSteamGames(games)
+        Historial(applicationContext).registrarSteam(games)
+
+        val reclamados = Reclamados(applicationContext)
+
+        SteamHistory(applicationContext).findNewGames(games)
+            .filter {
+                when (it.tienda) {
+                    "GOG" -> ajustes.avisarGog
+                    "KEY" -> ajustes.avisarKeys
+                    else -> ajustes.avisarSteam
+                }
+            }
+            .filter { !reclamados.esReclamado(Reclamados.claveSteam(it.id)) }
+            .forEach { game ->
+                Notificador.enviar(
+                    context = applicationContext,
+                    canal = Notificador.CANAL_GRATIS,
+                    id = "gratis-${game.id}".hashCode(),
+                    titulo = "¡Gratis! ${nombreTienda(game.tienda)}",
+                    texto = game.name,
+                    url = game.url
+                )
+            }
+
+        return fallos.length < 15
     }
 
     // ---------------------------------------------------------------
@@ -159,7 +164,7 @@ class GameWorker(
         if (!forzar && pasado < 30 * 60 * 1000) return
 
         try {
-            val ofertas = SteamApi().getDeals(50)
+            val ofertas = DealsApi.getDeals()
 
             state.guardarOfertas(ofertas)
 
@@ -180,7 +185,7 @@ class GameWorker(
                         canal = Notificador.CANAL_OFERTAS,
                         id = "oferta-${oferta.id}".hashCode(),
                         titulo = "-${oferta.discount}% · ${oferta.name}",
-                        texto = "Antes ${oferta.originalPrice}, ahora ${oferta.finalPrice} en Steam.",
+                        texto = "Antes ${oferta.originalPrice}, ahora ${oferta.finalPrice} en ${nombreTienda(oferta.tienda)}.",
                         url = oferta.url
                     )
                 }
@@ -192,7 +197,7 @@ class GameWorker(
                     context = applicationContext,
                     canal = Notificador.CANAL_OFERTAS,
                     id = "ofertas-resumen".hashCode(),
-                    titulo = "${nuevas.size} ofertas nuevas en Steam",
+                    titulo = "${nuevas.size} ofertas nuevas",
                     texto = "Con ${ajustes.descuentoMinimo}% o más: $ejemplos y más.",
                     url = null
                 )

@@ -14,9 +14,9 @@ import android.util.Log
 
 object Notificador {
 
-    const val CANAL_GRATIS = "game_alerts_channel"
+    const val CANAL_GRATIS = "gratis_v2"
     const val CANAL_RECORDATORIOS = "game_alerts_reminders"
-    const val CANAL_OFERTAS = "game_alerts_deals"
+    const val CANAL_OFERTAS = "ofertas_v2"
 
     /** Seguro de llamar varias veces. */
     fun crearCanales(context: Context) {
@@ -28,7 +28,7 @@ object Notificador {
             NotificationChannel(
                 CANAL_GRATIS,
                 "Juegos gratis",
-                NotificationManager.IMPORTANCE_DEFAULT
+                NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "Avisos de nuevas promociones de juegos gratis"
             }
@@ -48,9 +48,9 @@ object Notificador {
             NotificationChannel(
                 CANAL_OFERTAS,
                 "Ofertas con descuento",
-                NotificationManager.IMPORTANCE_LOW
+                NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Juegos de Steam con gran descuento"
+                description = "Juegos de Steam, GOG y Epic con gran descuento"
             }
         )
     }

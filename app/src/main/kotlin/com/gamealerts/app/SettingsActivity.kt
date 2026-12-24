@@ -89,6 +89,11 @@ class SettingsActivity : Activity() {
             ) { ajustes.avisarSteam = it }
 
             separador(tarjeta)
+            interruptor(tarjeta, "GOG", "Avisar de juegos regalados en GOG.", ajustes.avisarGog) { ajustes.avisarGog = it }
+            separador(tarjeta)
+            interruptor(tarjeta, "Keys gratis", "Keys, DLC y regalos para PC (vía GamerPower.com).", ajustes.avisarKeys) { ajustes.avisarKeys = it }
+
+            separador(tarjeta)
 
             interruptor(
                 tarjeta,
@@ -124,13 +129,13 @@ class SettingsActivity : Activity() {
             interruptor(
                 tarjeta,
                 "Avisar de ofertas",
-                "Notificaciones de juegos de Steam con gran descuento. Apagado por defecto para no llenarte de avisos.",
+                "Notificaciones de juegos de Steam, GOG y Epic con gran descuento (datos de CheapShark).",
                 ajustes.avisarOfertas
             ) { ajustes.avisarOfertas = it }
 
             separador(tarjeta)
 
-            val porcentajes = listOf(50, 70, 80, 90)
+            val porcentajes = listOf(50, 70, 80, 90, 95)
 
             opciones(
                 tarjeta,
@@ -164,7 +169,7 @@ class SettingsActivity : Activity() {
         raiz.addView(
             texto(
                 "Android puede retrasar las consultas en segundo plano para ahorrar batería. " +
-                    "Si no te llegan avisos, desactiva la optimización de batería para GameAlerts.",
+                    "Si no te llegan avisos, desactiva la optimización de batería para LootRadar.",
                 "#716A83",
                 12f
             ).apply { setPadding(dp(4), dp(20), dp(4), 0) }

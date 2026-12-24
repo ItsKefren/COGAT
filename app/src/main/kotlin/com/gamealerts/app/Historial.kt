@@ -47,7 +47,7 @@ class Historial(context: Context) {
             games.map {
                 EntradaHistorial(
                     clave = "steam_${it.id}",
-                    plataforma = "STEAM",
+                    plataforma = it.tienda,
                     id = it.id,
                     name = it.name,
                     image = it.image,

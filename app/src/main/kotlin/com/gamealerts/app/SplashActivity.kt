@@ -85,7 +85,7 @@ class SplashActivity : Activity() {
         )
 
         val titulo = TextView(this).apply {
-            text = "GAMEALERTS"
+            text = "LOOTRADAR"
             setTextColor(Color.WHITE)
             textSize = 26f
             letterSpacing = 0.22f
