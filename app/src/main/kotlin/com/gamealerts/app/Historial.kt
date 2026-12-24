@@ -59,6 +59,23 @@ class Historial(context: Context) {
         )
     }
 
+    fun registrarGog(games: List<GogGame>) {
+        registrar(
+            games.map {
+                EntradaHistorial(
+                    clave = "gog_${it.id}",
+                    plataforma = "GOG",
+                    id = it.id,
+                    name = it.name,
+                    image = it.image,
+                    url = it.url,
+                    detectado = System.currentTimeMillis(),
+                    fin = ""
+                )
+            }
+        )
+    }
+
     private fun registrar(nuevas: List<EntradaHistorial>) {
         if (nuevas.isEmpty()) return
 

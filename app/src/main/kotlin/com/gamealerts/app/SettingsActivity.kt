@@ -92,6 +92,15 @@ class SettingsActivity : Activity() {
 
             interruptor(
                 tarjeta,
+                "GOG",
+                "Avisar de juegos gratis en GOG.",
+                ajustes.avisarGog
+            ) { ajustes.avisarGog = it }
+
+            separador(tarjeta)
+
+            interruptor(
+                tarjeta,
                 "Promo próxima activada",
                 "Avisar cuando un juego de «Próximamente» de Epic ya está gratis.",
                 ajustes.avisarActivacion

@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import java.io.IOException
 import java.time.Instant
 
 class GameWorker(
@@ -44,7 +45,8 @@ class GameWorker(
         return try {
             val games = EpicApi().getFreeGames()
 
-            state.guardarEpic(games.size, "Conectado")
+            state.guardarEpic(games.size, Estados.CONECTADO)
+            state.limpiarFallosDeFormato("epic")
             state.guardarEpicGames(games)
 
             Historial(applicationContext).registrarEpic(games)
@@ -93,8 +95,10 @@ class GameWorker(
 
             true
         } catch (e: Exception) {
-            state.guardarEpic(state.obtenerEpicTotal(), "Error de conexión")
-            Log.e("GameAlerts", "Error consultando Epic", e)
+            state.guardarEpic(
+                state.obtenerEpicTotal(),
+                registrarFallo("epic", "Epic Games", e)
+            )
             false
         }
     }
@@ -109,7 +113,8 @@ class GameWorker(
         return try {
             val games = SteamApi().getFreeGames()
 
-            state.guardarSteam(games.size, "Conectado")
+            state.guardarSteam(games.size, Estados.CONECTADO)
+            state.limpiarFallosDeFormato("steam")
             state.guardarSteamGames(games)
 
             Historial(applicationContext).registrarSteam(games)
@@ -140,8 +145,10 @@ class GameWorker(
 
             true
         } catch (e: Exception) {
-            state.guardarSteam(state.obtenerSteamTotal(), "Error de conexión")
-            Log.e("GameAlerts", "Error consultando Steam", e)
+            state.guardarSteam(
+                state.obtenerSteamTotal(),
+                registrarFallo("steam", "Steam", e)
+            )
             false
         }
     }
@@ -162,6 +169,7 @@ class GameWorker(
             val ofertas = SteamApi().getDeals(50)
 
             state.guardarOfertas(ofertas)
+            state.limpiarFallosDeFormato("ofertas")
 
             val nuevas = OfertasHistory(applicationContext)
                 .buscarNuevas(ofertas, ajustes.descuentoMinimo)
@@ -198,7 +206,45 @@ class GameWorker(
                 )
             }
         } catch (e: Exception) {
-            Log.e("GameAlerts", "Error consultando ofertas", e)
+            registrarFallo("ofertas", "las ofertas de Steam", e)
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // Fallos
+    // ---------------------------------------------------------------
+
+    /**
+     * Anota el fallo de una tienda y devuelve el estado que se muestra en la app.
+     * Si la respuesta ilegible se repite 3 veces seguidas, avisa una sola vez
+     * (probablemente la tienda cambió su página y hace falta actualizar la app).
+     */
+    private fun registrarFallo(tienda: String, nombre: String, error: Exception): String {
+        Log.e("GameAlerts", "Error consultando $nombre", error)
+
+        return when (error) {
+            is FormatoInesperadoException -> {
+                val veces = MonitorState(applicationContext)
+                    .registrarFalloDeFormato(tienda)
+
+                if (veces == 3) {
+                    Notificador.enviar(
+                        context = applicationContext,
+                        canal = Notificador.CANAL_SISTEMA,
+                        id = "formato-$tienda".hashCode(),
+                        titulo = "GameAlerts no puede leer $nombre",
+                        texto = "Parece que $nombre cambió su página y la app ya no entiende " +
+                            "lo que responde. Puede hacer falta actualizar GameAlerts.",
+                        url = null
+                    )
+                }
+
+                Estados.ERROR_FORMATO
+            }
+
+            is IOException -> Estados.ERROR_CONEXION
+
+            else -> Estados.ERROR_INTERNO
         }
     }
 

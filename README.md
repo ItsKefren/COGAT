@@ -1,7 +1,7 @@
 # GameAlerts
 Aplicación que te avisa las nuevas ofertas de juegos gratis o al 100% de descuentos en las plataformas de Steam o Epic Games. También muestra, en una sección aparte, las ofertas de Steam con gran descuento.
 
-**Versión actual: 3.0**
+**Versión actual: 3.1**
 
 ## Funciones
 
@@ -9,8 +9,8 @@ Aplicación que te avisa las nuevas ofertas de juegos gratis o al 100% de descue
 - **Notificaciones** aunque la app esté cerrada. Al tocarlas se abre la oferta en la tienda.
 - **Aviso cuando una promo "próxima" se activa** (Epic).
 - **Recordatorio antes de que termine** una promoción de Epic (3, 6, 12 o 24 horas antes).
-- **Pestañas**: Gratis, Ofertas e Historial, con filtros por tienda (Todos, Epic, Steam).
-- **Marcar como reclamado**, de forma manual, para saber qué ya tienes.
+- **Pestañas**: Gratis, Ofertas, Historial y Reclamados, con filtros por tienda (Todos, Epic, Steam).
+- **Marcar como reclamado**, de forma manual, para saber qué ya tienes. La pestaña Reclamados muestra la lista y permite quitar juegos.
 - **Ofertas con gran descuento** de Steam (mínimo configurable: 50, 70, 80 o 90 %), separadas de los juegos gratis.
 - **Historial** de todas las promociones gratuitas detectadas.
 - **Ajustes** para elegir qué avisos recibir y cada cuánto consultar en segundo plano (15, 30 o 60 minutos).
@@ -47,13 +47,16 @@ Aplicación que te avisa las nuevas ofertas de juegos gratis o al 100% de descue
 ```
 app/src/main/kotlin/com/gamealerts/app/
 ├── SplashActivity.kt     Pantalla de inicio animada
-├── MainActivity.kt       Pestañas Gratis / Ofertas / Historial
+├── MainActivity.kt       Pestañas Gratis / Ofertas / Historial / Reclamados
 ├── SettingsActivity.kt   Ajustes
 ├── GameWorker.kt         Consulta y notificaciones (WorkManager)
 ├── Programador.kt        Programación de consultas
 ├── Notificador.kt        Canales y notificaciones
-├── EpicApi.kt            API de Epic Games
-├── SteamApi.kt           Búsqueda y ofertas de Steam
+├── EpicApi.kt            Lector de la API de Epic Games
+├── SteamApi.kt           Lector de la búsqueda y ofertas de Steam
+├── Http.kt               Red compartida (reintentos) y tipos de error
+├── Texto.kt              Limpieza de HTML y entidades
+├── Estados.kt            Estados de conexión con cada tienda
 ├── EpicHistory.kt        Novedades de Epic
 ├── SteamHistory.kt       Novedades de Steam
 ├── OfertasHistory.kt     Ofertas ya vistas
@@ -62,7 +65,14 @@ app/src/main/kotlin/com/gamealerts/app/
 ├── Ajustes.kt            Preferencias
 ├── MonitorState.kt       Estado guardado de las consultas
 └── Ui.kt                 Utilidades de interfaz
+
+app/src/test/kotlin/com/gamealerts/app/
+└── LectoresTest.kt       Pruebas de los lectores de Epic y Steam
 ```
+
+## Pruebas
+
+`LectoresTest` comprueba los lectores de Epic y Steam con ejemplos reducidos de sus respuestas, incluidos los casos que ya fallaron una vez: los regalos de temporada de Epic de tipo `OTHERS`, el enlace `[]` de los "juegos misteriosos" y la respuesta de Steam sin `results_html`. Se ejecutan desde CodeAssist con la tarea de pruebas del módulo `app`.
 
 ## Compilar
 

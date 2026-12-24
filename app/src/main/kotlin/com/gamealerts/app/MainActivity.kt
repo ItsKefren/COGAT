@@ -143,6 +143,7 @@ class MainActivity : Activity() {
         tabs = listOf(
             findViewById(R.id.tab_gratis),
             findViewById(R.id.tab_ofertas),
+            findViewById(R.id.tab_reclamados),
             findViewById(R.id.tab_historial)
         )
 
@@ -238,7 +239,12 @@ class MainActivity : Activity() {
         estadoSteam.setTextColor(colorEstado(estadoDeSteam))
 
         estadoMonitor.text = when {
-            estadoDeEpic == "Conectado" || estadoDeSteam == "Conectado" ->
+            estadoDeEpic == Estados.ERROR_FORMATO ||
+                estadoDeSteam == Estados.ERROR_FORMATO ->
+                "⚠ No se pudo leer una tienda: puede que haya cambiado su página. " +
+                    "Busca una actualización de GameAlerts."
+
+            estadoDeEpic == Estados.CONECTADO || estadoDeSteam == Estados.CONECTADO ->
                 "Monitor activo · Últimas promociones detectadas"
 
             else -> "Esperando conexión y consulta de promociones"
@@ -275,7 +281,7 @@ class MainActivity : Activity() {
     }
 
     private fun colorEstado(estado: String): Int =
-        if (estado.contains("Error", ignoreCase = true)) {
+        if (Estados.esFallo(estado)) {
             Color.rgb(255, 138, 138)
         } else {
             Color.rgb(185, 165, 255)
@@ -309,6 +315,7 @@ class MainActivity : Activity() {
         when (pestana) {
             0 -> mostrarGratis(epic, steam)
             1 -> mostrarOfertas(ofertas)
+            2 -> mostrarReclamados(epic, steam)
             else -> mostrarHistorial()
         }
     }
@@ -502,7 +509,17 @@ class MainActivity : Activity() {
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
-                    reclamados.alternar(item.clave)
+                    reclamados.alternar(
+                        item.clave,
+                        EntradaReclamado(
+                            clave = item.clave,
+                            plataforma = item.plataforma,
+                            name = item.nombre,
+                            image = item.imagen,
+                            url = item.url,
+                            fecha = System.currentTimeMillis()
+                        )
+                    )
                     refrescar()
                 }
             }
@@ -535,10 +552,15 @@ class MainActivity : Activity() {
 
         if (visibles.isEmpty()) {
             mostrarVacio(
-                if (state.obtenerUltimaConsultaOfertas() == 0L) {
-                    "Todavía no se han consultado las ofertas.\nToca «Actualizar ahora»."
-                } else {
-                    "No hay ofertas con $minimo% o más ahora mismo.\nPrueba con un descuento mínimo menor en Ajustes."
+                when {
+                    state.fallosDeFormato("ofertas") > 0 ->
+                        "No se pudieron leer las ofertas de Steam.\nPuede que Steam haya cambiado su página: busca una actualización de GameAlerts."
+
+                    state.obtenerUltimaConsultaOfertas() == 0L ->
+                        "Todavía no se han consultado las ofertas.\nToca «Actualizar ahora»."
+
+                    else ->
+                        "No hay ofertas con $minimo% o más ahora mismo.\nPrueba con un descuento mínimo menor en Ajustes."
                 }
             )
             return
@@ -696,6 +718,180 @@ class MainActivity : Activity() {
     // ---------------------------------------------------------------
     // Piezas reutilizables
     // ---------------------------------------------------------------
+
+    // ---------------------------------------------------------------
+    // Pestaña: Reclamados
+    // ---------------------------------------------------------------
+
+    private fun mostrarReclamados(epic: List<EpicGame>, steam: List<SteamGame>) {
+        val guardados = reclamados.obtenerDetalles()
+
+        // Para los reclamados de versiones anteriores (que no guardaron datos)
+        // se busca el juego en el historial y en las promociones actuales.
+        val conocidos = mutableMapOf<String, EntradaReclamado>()
+
+        historial.obtener().forEach { e ->
+            val clave = if (e.plataforma == "EPIC") {
+                Reclamados.claveEpic(e.id)
+            } else {
+                Reclamados.claveSteam(e.id)
+            }
+
+            conocidos.putIfAbsent(
+                clave,
+                EntradaReclamado(clave, e.plataforma, e.name, e.image, e.url, 0L)
+            )
+        }
+
+        epic.forEach { g ->
+            val clave = Reclamados.claveEpic(g.id)
+            conocidos.putIfAbsent(
+                clave,
+                EntradaReclamado(clave, "EPIC", g.name, g.image, g.url, 0L)
+            )
+        }
+
+        steam.forEach { g ->
+            val clave = Reclamados.claveSteam(g.id)
+            conocidos.putIfAbsent(
+                clave,
+                EntradaReclamado(clave, "STEAM", g.name, g.image, g.url, 0L)
+            )
+        }
+
+        val lista = reclamados.claves().map { clave ->
+            val encontrado = guardados[clave] ?: conocidos[clave]
+
+            // Se guarda para que no se pierda cuando el historial se recorte.
+            if (guardados[clave] == null && encontrado != null) {
+                reclamados.guardarDetalle(encontrado)
+            }
+
+            encontrado ?: EntradaReclamado(
+                clave = clave,
+                plataforma = if (clave.startsWith("epic_")) "EPIC" else "STEAM",
+                name = "Juego reclamado",
+                image = "",
+                url = "",
+                fecha = 0L
+            )
+        }
+            .filter {
+                when (filtro) {
+                    1 -> it.plataforma == "EPIC"
+                    2 -> it.plataforma == "STEAM"
+                    else -> true
+                }
+            }
+            .sortedByDescending { it.fecha }
+
+        if (lista.isEmpty()) {
+            mostrarVacio(
+                "Todavía no has reclamado nada.\nEn la pestaña Gratis toca «Marcar como reclamado» y el juego quedará guardado aquí, aunque la promoción termine."
+            )
+            return
+        }
+
+        contenedor.addView(
+            texto(
+                "${lista.size} juegos reclamados",
+                "#AAA4BA",
+                13f
+            ).apply { setPadding(0, 0, 0, dp(12)) }
+        )
+
+        lista.forEach { entrada ->
+            val tienda = if (entrada.plataforma == "EPIC") "Epic Games" else "Steam"
+
+            val cuando = if (entrada.fecha > 0L) {
+                "reclamado el ${formatearMillis(entrada.fecha)}"
+            } else {
+                "reclamado"
+            }
+
+            agregarFila(
+                imagen = entrada.image,
+                nombre = entrada.name,
+                subtitulo = "$tienda · $cuando",
+                url = entrada.url,
+                textoAccion = "Quitar"
+            ) {
+                // Como ya está reclamado, alternar lo quita de la lista.
+                reclamados.alternar(entrada.clave, entrada)
+                refrescar()
+            }
+        }
+    }
+
+    /** Fila compacta (miniatura, nombre y una línea de detalle) con un botón a la derecha. */
+    private fun agregarFila(
+        imagen: String,
+        nombre: String,
+        subtitulo: String,
+        url: String,
+        textoAccion: String,
+        accion: () -> Unit
+    ) {
+        val fila = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = RippleDrawable(
+                ColorStateList.valueOf(Color.argb(50, 255, 255, 255)),
+                Ui.fondoRedondeado("#1D192B", dp(14).toFloat()),
+                Ui.fondoRedondeado("#FFFFFF", dp(14).toFloat())
+            )
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { if (url.isNotBlank()) abrirUrl(url) }
+        }
+
+        val miniatura = ImageView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(96), dp(54))
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = Ui.fondoRedondeado("#2A2440", dp(8).toFloat())
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(
+                        0, 0, view.width, view.height, dp(8).toFloat()
+                    )
+                }
+            }
+            clipToOutline = true
+        }
+
+        fila.addView(miniatura)
+        cargarPortada(miniatura, imagen)
+
+        val datos = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), 0, dp(8), 0)
+        }
+
+        datos.addView(texto(nombre, "#FFFFFF", 15f, negrita = true))
+        datos.addView(texto(subtitulo, "#82E6AA", 12f, arriba = 4))
+
+        fila.addView(
+            datos,
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        )
+
+        fila.addView(
+            pildora(textoAccion, "#B9A5FF", "#352C55").apply {
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { accion() }
+            }
+        )
+
+        val parametros = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        parametros.bottomMargin = dp(10)
+
+        contenedor.addView(fila, parametros)
+    }
 
     private fun mostrarVacio(mensaje: String) {
         contenedor.addView(

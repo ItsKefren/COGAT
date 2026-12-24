@@ -1,8 +1,7 @@
 package com.gamealerts.app
 
+import org.json.JSONException
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 
 data class SteamGame(
     val id: String,
@@ -24,174 +23,131 @@ data class SteamDeal(
 
 class SteamApi {
 
-    private val searchUrl =
-        "https://store.steampowered.com/search/results/" +
-        "?specials=1&maxprice=free&json=1&count=100&cc=CO"
+    /**
+     * Juegos que ahora mismo están al 100 % de descuento.
+     *
+     * @throws ConexionException si no hay red o Steam no responde.
+     * @throws FormatoInesperadoException si la respuesta no se puede leer.
+     */
+    fun getFreeGames(): List<SteamGame> =
+        juegosGratis(leerFilas(Http.leerTexto(URL_GRATIS)))
 
-    private val dealsUrl =
-        "https://store.steampowered.com/search/results/" +
-        "?specials=1&json=1&count=100&cc=CO&l=spanish" +
-        "&category1=998&infinite=1"
+    /** Juegos con descuento (no gratuitos) de [minDiscount] % o más. */
+    fun getDeals(minDiscount: Int): List<SteamDeal> =
+        ofertas(leerFilas(Http.leerTexto(URL_OFERTAS)), minDiscount)
 
-    fun getFreeGames(): List<SteamGame> {
+    companion object {
 
-        val result = mutableListOf<SteamGame>()
+        // Juegos (category1=998) con descuento. Hace falta infinite=1: sin eso
+        // Steam responde con otro formato, sin results_html, y la lista sale vacía.
+        private const val BASE =
+            "https://store.steampowered.com/search/results/" +
+                "?specials=1&json=1&count=100&cc=CO&l=spanish&category1=998&infinite=1"
 
-        val searchJson = requestJson(searchUrl)
-        val html = searchJson.optString("results_html")
+        const val URL_GRATIS = "$BASE&maxprice=free"
+        const val URL_OFERTAS = BASE
 
-        val ids = Regex(
-            """/app/(\d+)/"""
-        ).findAll(html)
-            .map { it.groupValues[1] }
-            .distinct()
-            .take(30)
-            .toList()
+        private val TITULO = Regex("<span class=\"title\">(.*?)</span>")
+        private val DESCUENTO = Regex("data-discount=\"(\\d+)\"")
+        private val PRECIO_ORIGINAL = Regex("discount_original_price\">(.*?)</div>")
+        private val PRECIO_FINAL = Regex("discount_final_price\">(.*?)</div>")
 
-        for (id in ids) {
-            try {
-                val game = getGameDetails(id)
-                if (game != null) {
-                    result.add(game)
+        private const val MARCA_DE_FILA = "data-ds-appid=\""
+
+        fun juegosGratis(filas: List<SteamDeal>): List<SteamGame> =
+            filas
+                .filter { it.discount >= 100 }
+                .distinctBy { it.id }
+                .take(30)
+                .map {
+                    SteamGame(
+                        id = it.id,
+                        packageId = it.id,
+                        name = it.name,
+                        image = it.image,
+                        url = it.url
+                    )
                 }
-            } catch (e: Exception) {
-                android.util.Log.e(
-                    "GameAlerts",
-                    "Error consultando Steam $id",
-                    e
+
+        fun ofertas(filas: List<SteamDeal>, descuentoMinimo: Int): List<SteamDeal> =
+            filas
+                // El 100 % ya lo cubre la sección de juegos gratis.
+                .filter { it.discount in descuentoMinimo..99 }
+                .distinctBy { it.id }
+                .sortedByDescending { it.discount }
+                .take(60)
+
+        /**
+         * Lee la respuesta JSON de la búsqueda de Steam y devuelve todas las
+         * filas con descuento.
+         */
+        fun leerFilas(respuesta: String): List<SteamDeal> {
+
+            val html = try {
+                val json = JSONObject(respuesta)
+
+                if (!json.has("results_html")) {
+                    throw FormatoInesperadoException(
+                        "Steam: la respuesta no trae results_html"
+                    )
+                }
+
+                json.getString("results_html")
+            } catch (e: JSONException) {
+                throw FormatoInesperadoException(
+                    "Steam: la respuesta no es JSON válido (${e.message})"
                 )
             }
-        }
 
-        return result
-    }
-    /**
-     * Juegos con descuento (no gratuitos) tomados de la búsqueda de ofertas
-     * de Steam. Una sola petición: se lee todo del HTML de resultados.
-     */
-    fun getDeals(minDiscount: Int): List<SteamDeal> {
+            val filas = parsearHtml(html)
 
-        val json = requestJson(dealsUrl)
-        val html = json.optString("results_html")
-
-        val titleRegex = Regex("<span class=\"title\">(.*?)</span>")
-        val discountRegex = Regex("data-discount=\"(\\d+)\"")
-        val originalRegex = Regex("discount_original_price\">(.*?)</div>")
-        val finalRegex = Regex("discount_final_price\">(.*?)</div>")
-
-        val deals = mutableListOf<SteamDeal>()
-
-        // Cada resultado empieza en data-ds-appid="ID".
-        val rows = html.split("data-ds-appid=\"").drop(1)
-
-        for (row in rows) {
-            val id = row.substringBefore("\"")
-
-            // Los paquetes/bundles traen varios ids separados por coma.
-            if (id.isEmpty() || !id.all { it.isDigit() }) continue
-
-            val name = titleRegex.find(row)?.groupValues?.get(1)
-                ?.let { limpiarHtml(it) }
-                ?: continue
-
-            val discount = discountRegex.find(row)
-                ?.groupValues?.get(1)?.toIntOrNull()
-                ?: continue
-
-            // El 100 % ya lo cubre la sección de juegos gratis.
-            if (discount < minDiscount || discount >= 100) continue
-
-            val original = originalRegex.find(row)?.groupValues?.get(1)
-                ?.let { limpiarHtml(it) } ?: ""
-
-            val final = finalRegex.find(row)?.groupValues?.get(1)
-                ?.let { limpiarHtml(it) } ?: ""
-
-            deals.add(
-                SteamDeal(
-                    id = id,
-                    name = name,
-                    image = "https://cdn.akamai.steamstatic.com/steam/apps/$id/header.jpg",
-                    url = "https://store.steampowered.com/app/$id/",
-                    discount = discount,
-                    originalPrice = original,
-                    finalPrice = final
+            // Hay resultados en la página pero ninguno se pudo leer: Steam
+            // cambió el HTML. Sin esto la app mostraría "0 promociones".
+            if (filas.isEmpty() && html.contains(MARCA_DE_FILA)) {
+                throw FormatoInesperadoException(
+                    "Steam: hay resultados pero no se pudo leer ninguno"
                 )
-            )
+            }
+
+            return filas
         }
 
-        return deals
-            .distinctBy { it.id }
-            .sortedByDescending { it.discount }
-            .take(60)
-    }
+        /** Lee cada resultado del HTML (id, nombre, descuento y precios). */
+        fun parsearHtml(html: String): List<SteamDeal> {
+            val filas = mutableListOf<SteamDeal>()
 
-    private fun limpiarHtml(texto: String): String =
-        android.text.Html.fromHtml(
-            texto,
-            android.text.Html.FROM_HTML_MODE_LEGACY
-        ).toString().trim()
+            // Cada resultado empieza en data-ds-appid="ID".
+            for (trozo in html.split(MARCA_DE_FILA).drop(1)) {
+                val id = trozo.substringBefore("\"")
 
-        private fun getGameDetails(id: String): SteamGame? {
+                // Los paquetes (bundles) traen varios ids separados por coma.
+                if (id.isEmpty() || !id.all { it.isDigit() }) continue
 
-        val address =
-            "https://store.steampowered.com/api/appdetails/" +
-            "?appids=$id&cc=CO&l=spanish"
+                val nombre = TITULO.find(trozo)?.groupValues?.get(1)
+                    ?.let { Texto.limpiarHtml(it) }
+                    ?.takeIf { it.isNotBlank() }
+                    ?: continue
 
-        val response = requestJson(address)
-        val app = response.optJSONObject(id) ?: return null
+                val descuento = DESCUENTO.find(trozo)
+                    ?.groupValues?.get(1)?.toIntOrNull()
+                    ?: continue
 
-        if (!app.optBoolean("success")) return null
+                filas.add(
+                    SteamDeal(
+                        id = id,
+                        name = nombre,
+                        image = "https://cdn.akamai.steamstatic.com/steam/apps/$id/header.jpg",
+                        url = "https://store.steampowered.com/app/$id/",
+                        discount = descuento,
+                        originalPrice = PRECIO_ORIGINAL.find(trozo)
+                            ?.groupValues?.get(1)?.let { Texto.limpiarHtml(it) } ?: "",
+                        finalPrice = PRECIO_FINAL.find(trozo)
+                            ?.groupValues?.get(1)?.let { Texto.limpiarHtml(it) } ?: ""
+                    )
+                )
+            }
 
-        val data = app.optJSONObject("data") ?: return null
-
-        if (data.optString("type") != "game") return null
-
-        val price = data.optJSONObject("price_overview")
-            ?: return null
-
-        val discount = price.optInt("discount_percent", 0)
-        val finalPrice = price.optInt("final", -1)
-
-        // Solo promociones con descuento del 100%.
-        if (discount != 100 || finalPrice != 0) return null
-
-        return SteamGame(
-            id = id,
-            packageId = id,
-            name = data.optString("name"),
-            image = data.optString("header_image"),
-            url = "https://store.steampowered.com/app/$id/"
-        )
-    }
-        private fun requestJson(address: String): JSONObject {
-
-        val connection =
-            URL(address).openConnection() as HttpURLConnection
-
-        connection.requestMethod = "GET"
-        connection.connectTimeout = 15000
-        connection.readTimeout = 15000
-
-        connection.setRequestProperty(
-            "User-Agent",
-            "GameAlerts Android"
-        )
-
-        connection.setRequestProperty(
-            "Accept",
-            "application/json"
-        )
-
-        try {
-            val response = connection.inputStream
-                .bufferedReader()
-                .use { it.readText() }
-
-            return JSONObject(response)
-
-        } finally {
-            connection.disconnect()
+            return filas
         }
     }
 }

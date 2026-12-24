@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -233,6 +234,7 @@ class SplashActivity : Activity() {
             .start()
     }
 
+    @Suppress("DEPRECATION")
     private fun abrirPrincipal() {
         if (yaAbierta) return
         yaAbierta = true
@@ -240,7 +242,17 @@ class SplashActivity : Activity() {
         handler.removeCallbacksAndMessages(null)
 
         startActivity(Intent(this, MainActivity::class.java))
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+
+        // Transición con fundido: la función cambió en Android 14.
+        if (Build.VERSION.SDK_INT >= 34) {
+            overrideActivityTransition(
+                OVERRIDE_TRANSITION_OPEN,
+                android.R.anim.fade_in,
+                android.R.anim.fade_out
+            )
+        } else {
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+        }
         finish()
     }
 

@@ -25,6 +25,68 @@ class MonitorState(context: Context) {
             .apply()
     }
 
+    fun guardarGog(total: Int, estado: String) {
+        prefs.edit()
+            .putInt("gog_total", total)
+            .putString("gog_estado", estado)
+            .apply()
+    }
+
+    fun guardarGogGames(games: List<GogGame>) {
+        val array = JSONArray()
+
+        games.forEach { game ->
+            val item = JSONObject()
+
+            item.put("id", game.id)
+            item.put("name", game.name)
+            item.put("image", game.image)
+            item.put("url", game.url)
+            item.put("originalPrice", game.originalPrice)
+            item.put("finalPrice", game.finalPrice)
+
+            array.put(item)
+        }
+
+        prefs.edit()
+            .putString("gog_games", array.toString())
+            .apply()
+    }
+
+    fun obtenerGogGames(): List<GogGame> {
+        val json = prefs.getString("gog_games", null)
+            ?: return emptyList()
+
+        val array = JSONArray(json)
+        val games = mutableListOf<GogGame>()
+
+        for (i in 0 until array.length()) {
+            val item = array.getJSONObject(i)
+
+            games.add(
+                GogGame(
+                    id = item.optString("id"),
+                    name = item.optString("name"),
+                    image = item.optString("image"),
+                    url = item.optString("url"),
+                    originalPrice = item.optString("originalPrice"),
+                    finalPrice = item.optString("finalPrice")
+                )
+            )
+        }
+
+        return games
+    }
+
+    fun obtenerGogTotal(): Int =
+        prefs.getInt("gog_total", 0)
+
+    fun obtenerGogEstado(): String =
+        prefs.getString(
+            "gog_estado",
+            "Esperando consulta"
+        )!!
+
     fun guardarEpicGames(games: List<EpicGame>) {
         val array = JSONArray()
 
@@ -139,6 +201,22 @@ class MonitorState(context: Context) {
             "Esperando consulta"
         )!!
 
+    /** Veces seguidas que una tienda ("epic" o "steam") respondió con un formato ilegible. */
+    fun fallosDeFormato(tienda: String): Int =
+        prefs.getInt("fallos_formato_$tienda", 0)
+
+    fun registrarFalloDeFormato(tienda: String): Int {
+        val total = fallosDeFormato(tienda) + 1
+
+        prefs.edit().putInt("fallos_formato_$tienda", total).apply()
+
+        return total
+    }
+
+    fun limpiarFallosDeFormato(tienda: String) {
+        prefs.edit().remove("fallos_formato_$tienda").apply()
+    }
+
     fun marcarConsulta() {
         prefs.edit()
             .putLong("ultima_consulta", System.currentTimeMillis())
@@ -205,6 +283,8 @@ class MonitorState(context: Context) {
         (prefs.getString("epic_games", "") ?: "") +
         (prefs.getString("steam_games", "") ?: "") +
         (prefs.getString("steam_deals", "") ?: "") +
+        (prefs.getString("gog_games", "") ?: "") +
         obtenerEpicEstado() +
-        obtenerSteamEstado()
+        obtenerSteamEstado() +
+        obtenerGogEstado()
 }

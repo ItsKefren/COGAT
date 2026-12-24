@@ -4,7 +4,7 @@
 
     <!-- Encabezado -->
     <string name="app_label">GAMEALERTS</string>
-    <string name="version">V 3.0</string>
+    <string name="version">V 3.1</string>
     <string name="hero_kicker">MONITOR DE PROMOCIONES</string>
     <string name="hero_title">Juegos gratis. Cero oportunidades perdidas.</string>
     <string name="preparando_monitor">Preparando monitor…</string>
@@ -21,10 +21,12 @@
     <!-- Pestañas y filtros -->
     <string name="tab_gratis">Gratis</string>
     <string name="tab_ofertas">Ofertas</string>
+    <string name="tab_reclamados">Reclamados</string>
     <string name="tab_historial">Historial</string>
     <string name="filtro_todos">Todos</string>
     <string name="filtro_epic">Epic</string>
     <string name="filtro_steam">Steam</string>
+    <string name="filtro_gog">GOG</string>
 
     <!-- Pie -->
     <string name="pie">GAMEALERTS • TU CENTRO DE JUEGOS</string>

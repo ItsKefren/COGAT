@@ -19,17 +19,10 @@ class SteamHistory(context: Context) {
             emptySet()
         )?.toMutableSet() ?: mutableSetOf()
 
-        val initialized = preferences.getBoolean(
-            "initialized",
-            false
-        )
-
-        val newGames = if (!initialized) {
-            emptyList()
-        } else {
-            games.filter { game ->
-                gameKey(game) !in saved
-            }
+        // Steam solo tiene unas pocas promociones gratis a la vez, así que
+        // también se avisa la primera vez que se detectan.
+        val newGames = games.filter { game ->
+            gameKey(game) !in saved
         }
 
         games.forEach { game ->

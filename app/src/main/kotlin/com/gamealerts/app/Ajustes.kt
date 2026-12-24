@@ -18,6 +18,10 @@ class Ajustes(context: Context) {
         get() = prefs.getBoolean("avisar_steam", true)
         set(v) = prefs.edit().putBoolean("avisar_steam", v).apply()
 
+    var avisarGog: Boolean
+        get() = prefs.getBoolean("avisar_gog", true)
+        set(v) = prefs.edit().putBoolean("avisar_gog", v).apply()
+
     /** Avisar cuando una promo "próxima" de Epic pasa a estar activa. */
     var avisarActivacion: Boolean
         get() = prefs.getBoolean("avisar_activacion", true)

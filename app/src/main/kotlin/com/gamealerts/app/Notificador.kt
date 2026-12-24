@@ -17,6 +17,7 @@ object Notificador {
     const val CANAL_GRATIS = "game_alerts_channel"
     const val CANAL_RECORDATORIOS = "game_alerts_reminders"
     const val CANAL_OFERTAS = "game_alerts_deals"
+    const val CANAL_SISTEMA = "game_alerts_system"
 
     /** Seguro de llamar varias veces. */
     fun crearCanales(context: Context) {
@@ -51,6 +52,16 @@ object Notificador {
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
                 description = "Juegos de Steam con gran descuento"
+            }
+        )
+
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CANAL_SISTEMA,
+                "Estado de la app",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Avisos si GameAlerts no puede leer una tienda"
             }
         )
     }

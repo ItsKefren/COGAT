@@ -45,6 +45,7 @@ resources = ["src/test/resources"]
 
 [dependencies]
 implementation = ["kotlin-stdlib", "androidx.work:work-runtime-ktx:2.12.0"]
+testImplementation = ["junit:junit:4.13.2"]
 
 [android]
 namespace = "com.gamealerts.app"
@@ -52,8 +53,8 @@ compileSdk = 36
 minSdk = 26
 targetSdk = 36
 manifest = "src/main/AndroidManifest.xml"
-versionCode = 3
-versionName = "3.0"
+versionCode = 4
+versionName = "3.1"
 isApplication = true
 manifestPlaceholders = []
 buildConfigFields = []
