@@ -1,5 +1,7 @@
 build/
-.platform/
+.platform/*
+!.platform/workspace.json
+!.platform/libraries.json
 .gradle/
 local.properties
 *.apk

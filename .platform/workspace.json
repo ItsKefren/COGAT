@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "id": "LootRadar",
+      "name": "LootRadar",
+      "root": "",
+      "buildSystem": "native",
+      "settings": {},
+      "modules": [
+        { "id": "app", "name": "app", "dir": "app" }
+      ],
+      "libraries": []
+    }
+  ]
+}
