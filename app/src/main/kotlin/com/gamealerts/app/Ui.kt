@@ -31,14 +31,15 @@ object Ui {
     fun prepararVentana(activity: Activity) {
         WindowCompat.setDecorFitsSystemWindows(activity.window, false)
 
-        activity.window.decorView.setBackgroundColor(Color.parseColor(FONDO))
+        val oscuro = Ajustes(activity).modoOscuro
+        activity.window.decorView.setBackgroundColor(Color.parseColor(if (oscuro) FONDO else "#F4F2FA"))
 
         WindowInsetsControllerCompat(
             activity.window,
             activity.window.decorView
         ).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
+            isAppearanceLightStatusBars = !oscuro
+            isAppearanceLightNavigationBars = !oscuro
         }
     }
 

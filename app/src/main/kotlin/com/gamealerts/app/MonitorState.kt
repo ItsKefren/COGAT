@@ -243,7 +243,18 @@ class MonitorState(context: Context) {
         }
     }
 
+    /** Momento en que se vio por primera vez cada oferta (0 = ya estaba al empezar). */
+    fun ofertaNueva(id: String): Boolean =
+        System.currentTimeMillis() - prefs.getLong("visto_$id", 0L) < 48 * 3600_000L
+
     fun guardarOfertas(deals: List<SteamDeal>) {
+        val primera = !prefs.getBoolean("fechas_listas", false)
+        val editor = prefs.edit().putBoolean("fechas_listas", true)
+        deals.filter { !prefs.contains("visto_${it.id}") }.forEach {
+            editor.putLong("visto_${it.id}", if (primera) 0L else System.currentTimeMillis())
+        }
+        editor.apply()
+
         val array = JSONArray()
 
         deals.forEach { deal ->

@@ -121,12 +121,16 @@ class MainActivity : Activity() {
         reclamados = Reclamados(applicationContext)
         historial = Historial(applicationContext)
 
+        oscuroActual = ajustes.modoOscuro
         conectarVistas()
+        Tema.botonArriba(this)
         Notificador.crearCanales(this)
         solicitarPermisoNotificaciones()
 
         actualizarDashboard()
     }
+
+    private var oscuroActual = true
 
     private fun conectarVistas() {
         estadoMonitor = findViewById(R.id.txt_estado_monitor)
@@ -189,10 +193,10 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (oscuroActual != ajustes.modoOscuro) recreate()
 
-        // En primer plano consulta la propia app; el trabajo periódico
-        // en segundo plano se cancela para no duplicar avisos.
-        Programador.cancelarSegundoPlano(applicationContext)
+        // El trabajo periódico queda siempre programado.
+        Programador.programarSegundoPlano(applicationContext)
 
         handler.removeCallbacks(consultaRunnable)
         handler.post(consultaRunnable)
@@ -227,7 +231,7 @@ class MainActivity : Activity() {
 
         val minimo = ajustes.descuentoMinimo
 
-        totalGratis.text = (epic.count { !it.upcoming } + steam.size).toString()
+        totalGratis.text = (epic.count { !it.upcoming } + steam.count { it.tienda != "KEY" }).toString()
         totalProximas.text = epic.count { it.upcoming }.toString()
         totalOfertas.text = ofertas.count { it.discount >= minimo }.toString()
 
@@ -281,6 +285,7 @@ class MainActivity : Activity() {
             ultimaFirma = firma
             renderizar(epic, steam, ofertas)
         }
+        Tema.aplicar(this)
     }
 
     private fun colorEstado(estado: String): Int =
@@ -332,7 +337,8 @@ class MainActivity : Activity() {
             estilizar(vista, i == filtro, 17, "#5B3FD1", "#1D192B")
         }
 
-        filaFiltros.visibility = if (pestana == 1) View.GONE else View.VISIBLE
+        chips[4].visibility = if (pestana == 1) View.GONE else View.VISIBLE
+        filaFiltros.visibility = View.VISIBLE
     }
 
     private fun estilizar(
@@ -407,7 +413,7 @@ class MainActivity : Activity() {
             2 -> lista.filter { it.plataforma == "STEAM" }
             3 -> lista.filter { it.plataforma == "GOG" }
             4 -> lista.filter { it.plataforma == "KEY" }
-            else -> lista
+            else -> lista.filter { it.plataforma != "KEY" }
         }
 
         // Los reclamados van al final (o se ocultan).
@@ -432,7 +438,19 @@ class MainActivity : Activity() {
             return
         }
 
-        ordenada.forEach { agregarTarjetaGratis(it) }
+        ordenada.groupBy { it.plataforma }
+            .toSortedMap(compareBy { listOf("EPIC", "STEAM", "GOG", "KEY").indexOf(it) })
+            .forEach { (tienda, juegos) ->
+                encabezado(tienda, juegos.size)
+                juegos.forEach { agregarTarjetaGratis(it) }
+            }
+    }
+
+    private fun encabezado(tienda: String, total: Int) {
+        contenedor.addView(
+            texto("${nombreTienda(tienda).uppercase()}  ·  $total", "#B9A5FF", 14f, negrita = true)
+                .apply { setPadding(dp(4), dp(10), 0, dp(10)) }
+        )
     }
 
     private fun agregarTarjetaGratis(item: ItemGratis) {
@@ -543,7 +561,12 @@ class MainActivity : Activity() {
 
     private fun mostrarOfertas(ofertas: List<SteamDeal>) {
         val minimo = ajustes.descuentoMinimo
-        val visibles = ofertas.filter { it.discount >= minimo }
+        val tiendaElegida = listOf(null, "EPIC", "STEAM", "GOG").getOrNull(filtro)
+        val visibles = ofertas
+            .filter { it.discount >= minimo && (tiendaElegida == null || it.tienda == tiendaElegida) }
+            .sortedWith(compareBy<SteamDeal> { listOf("EPIC", "STEAM", "GOG").indexOf(it.tienda) }
+                .thenByDescending { state.ofertaNueva(it.id) }
+                .thenByDescending { it.discount })
 
         contenedor.addView(
             texto(
@@ -571,7 +594,12 @@ class MainActivity : Activity() {
             return
         }
 
+        var anterior = ""
         visibles.forEach { oferta ->
+            if (oferta.tienda != anterior) {
+                anterior = oferta.tienda
+                encabezado(anterior, visibles.count { it.tienda == anterior })
+            }
             val (tarjeta, cuerpo) = crearTarjeta(oferta.image, 140, oferta.url)
 
             val fila = LinearLayout(this).apply {
@@ -585,6 +613,9 @@ class MainActivity : Activity() {
             )
 
             fila.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+            if (state.ofertaNueva(oferta.id)) {
+                fila.addView(texto("NUEVA  ·  ", "#82E6AA", 11f, negrita = true))
+            }
 
             fila.addView(texto(nombreTienda(oferta.tienda).uppercase(), "#B9A5FF", 11f, negrita = true))
 

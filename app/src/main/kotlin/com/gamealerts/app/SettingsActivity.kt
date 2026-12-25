@@ -40,6 +40,8 @@ class SettingsActivity : Activity() {
         Ui.ajustarEspacioDelSistema(this)
 
         construirPantalla(raiz)
+        Tema.botonArriba(this)
+        Tema.aplicar(this)
     }
 
     private fun construirPantalla(raiz: LinearLayout) {
@@ -69,6 +71,31 @@ class SettingsActivity : Activity() {
         )
 
         raiz.addView(cabecera)
+
+        seccion(raiz, "APARIENCIA") { tarjeta ->
+            interruptor(tarjeta, "Modo oscuro", "Apágalo para usar el modo claro.", ajustes.modoOscuro) {
+                ajustes.modoOscuro = it
+                recreate()
+            }
+        }
+
+        seccion(raiz, "NOTIFICACIONES") { tarjeta ->
+            interruptor(tarjeta, "Silencio nocturno", "De 10 p. m. a 8 a. m. los avisos llegan sin sonido.",
+                ajustes.silencioNocturno) { ajustes.silencioNocturno = it }
+            separador(tarjeta)
+            accion(tarjeta, "Enviar notificación de prueba") {
+                Notificador.enviar(this, Notificador.CANAL_GRATIS, 1, "LootRadar", "Las notificaciones funcionan.", null)
+            }
+            separador(tarjeta)
+            accion(tarjeta, "Sonidos y permisos") {
+                startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+            }
+            separador(tarjeta)
+            accion(tarjeta, "Optimización de batería") {
+                startActivity(android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
+        }
 
         // Avisos de juegos gratis
         seccion(raiz, "AVISOS DE JUEGOS GRATIS") { tarjeta ->
@@ -219,6 +246,14 @@ class SettingsActivity : Activity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
         )
+    }
+
+    private fun accion(tarjeta: LinearLayout, titulo: String, alTocar: () -> Unit) {
+        tarjeta.addView(texto("$titulo  ›", "#FFFFFF", 16f, negrita = true).apply {
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+            isClickable = true
+            setOnClickListener { alTocar() }
+        })
     }
 
     private fun separador(tarjeta: LinearLayout) {

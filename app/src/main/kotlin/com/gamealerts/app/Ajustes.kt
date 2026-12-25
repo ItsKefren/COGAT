@@ -26,6 +26,14 @@ class Ajustes(context: Context) {
         get() = prefs.getBoolean("avisar_keys", true)
         set(v) = prefs.edit().putBoolean("avisar_keys", v).apply()
 
+    var modoOscuro: Boolean
+        get() = prefs.getBoolean("modo_oscuro", true)
+        set(v) = prefs.edit().putBoolean("modo_oscuro", v).apply()
+
+    var silencioNocturno: Boolean
+        get() = prefs.getBoolean("silencio_nocturno", false)
+        set(v) = prefs.edit().putBoolean("silencio_nocturno", v).apply()
+
     /** Avisar cuando una promo "próxima" de Epic pasa a estar activa. */
     var avisarActivacion: Boolean
         get() = prefs.getBoolean("avisar_activacion", true)

@@ -374,19 +374,6 @@
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/chip_gog"
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:layout_marginStart="5dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingEnd="11dp"
-                android:paddingStart="11dp"
-                android:text="@string/filtro_gog"
-                android:textSize="13sp"
-                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- CONTENIDO DE LA PESTAÑA -->

@@ -93,6 +93,12 @@ object Notificador {
             Context.NOTIFICATION_SERVICE
         ) as NotificationManager
 
+        val hora = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val callado = Ajustes(context).silencioNocturno && (hora >= 22 || hora < 8)
+        if (callado) manager.createNotificationChannel(
+            NotificationChannel("noche", "Avisos nocturnos", NotificationManager.IMPORTANCE_LOW)
+        )
+
         val intent = if (url != null) {
             Intent(Intent.ACTION_VIEW, Uri.parse(url))
         } else {
@@ -106,7 +112,7 @@ object Notificador {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = Notification.Builder(context, canal)
+        val notification = Notification.Builder(context, if (callado) "noche" else canal)
             .setSmallIcon(R.drawable.ic_stat_game)
             .setColor(0xFF8B6CFF.toInt())
             .setContentTitle(titulo)
