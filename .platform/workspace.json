@@ -8,7 +8,11 @@
       "buildSystem": "native",
       "settings": {},
       "modules": [
-        { "id": "app", "name": "app", "dir": "app" }
+        {
+          "id": "app",
+          "name": "app",
+          "dir": "app"
+        }
       ],
       "libraries": []
     }
