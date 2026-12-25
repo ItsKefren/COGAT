@@ -28,7 +28,7 @@ class GogApi {
         // Catálogo público de GOG filtrado por precio 0.
         const val URL_GRATIS =
             "https://catalog.gog.com/v1/catalog?price=between:0,0" +
-                "&order=desc:trending&productType=in:game" +
+                "&discounted=eq:true&order=desc:trending&productType=in:game" +
                 "&countryCode=CO&locale=es-CO&currencyCode=COP"
 
         /**

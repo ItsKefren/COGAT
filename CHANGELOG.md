@@ -1,9 +1,3 @@
-## 4.0
-- Nuevo nombre (LootRadar) y logo.
-- GOG, keys gratis (GamerPower) y ofertas de 90 %+ en Steam, GOG y Epic (CheapShark).
-- Corregida la detección de juegos gratis de Steam.
-- Las consultas en segundo plano quedan siempre programadas.
-
 # Historial de cambios
 
 ## 3.1

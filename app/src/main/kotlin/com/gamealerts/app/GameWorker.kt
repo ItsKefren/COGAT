@@ -24,6 +24,13 @@ class GameWorker(
         val epicOk = consultarEpic(ajustes)
         val steamOk = consultarSteam(ajustes)
 
+        consultarExtra("GOG", ajustes.avisarGog) {
+            GogApi().getFreeGames().map {
+                SteamGame("gog-${it.id}", "gog-${it.id}", it.name, it.image, it.url, "GOG")
+            }
+        }
+        consultarExtra("KEY", ajustes.avisarKeys) { KeysApi.getGiveaways() }
+
         consultarOfertas(ajustes, forzar)
         enviarRecordatorios(ajustes)
 
@@ -109,10 +116,7 @@ class GameWorker(
 
     private fun consultarSteam(ajustes: Ajustes): Boolean {
         val state = MonitorState(applicationContext)
-        val previos = state.obtenerSteamGames()
-        var fallos = ""
 
-<<<<<<< HEAD
         return try {
             val games = SteamApi().getFreeGames()
 
@@ -144,19 +148,8 @@ class GameWorker(
                             url = game.url
                         )
                     }
-=======
-        // Si una fuente falla, se conserva lo último que se vio de ella.
-        fun fuente(tienda: String, consulta: () -> List<SteamGame>): List<SteamGame> =
-            try {
-                consulta()
-            } catch (e: Exception) {
-                Log.e("GameAlerts", "Error consultando $tienda", e)
-                fallos += " ${nombreTienda(tienda)}"
-                previos.filter { it.tienda == tienda }
->>>>>>> branch 'main' of https://github.com/ItsKefren/GameAlerts
             }
 
-<<<<<<< HEAD
             true
         } catch (e: Exception) {
             state.guardarSteam(
@@ -165,39 +158,40 @@ class GameWorker(
             )
             false
         }
-=======
-        val games = fuente("STEAM") { SteamApi().getFreeGames() } +
-            fuente("GOG") { GogApi.getFreeGames() } +
-            fuente("KEY") { KeysApi.getGiveaways() }
+    }
 
-        state.guardarSteam(games.size, if (fallos.isEmpty()) "Conectado" else "Error en$fallos")
-        state.guardarSteamGames(games)
-        Historial(applicationContext).registrarSteam(games)
+    // ---------------------------------------------------------------
+    // GOG y keys
+    // ---------------------------------------------------------------
 
-        val reclamados = Reclamados(applicationContext)
+    private fun consultarExtra(tienda: String, avisar: Boolean, consulta: () -> List<SteamGame>) {
+        try {
+            val games = consulta()
+            MonitorState(applicationContext).guardarExtras(tienda, games)
+            Historial(applicationContext).registrarSteam(games)
 
-        SteamHistory(applicationContext).findNewGames(games)
-            .filter {
-                when (it.tienda) {
-                    "GOG" -> ajustes.avisarGog
-                    "KEY" -> ajustes.avisarKeys
-                    else -> ajustes.avisarSteam
+            // La primera consulta solo registra lo que ya hay.
+            val prefs = applicationContext.getSharedPreferences("vistos_extra", Context.MODE_PRIVATE)
+            val vistos = prefs.getStringSet(tienda, null)
+            prefs.edit().putStringSet(tienda, vistos.orEmpty() + games.map { it.id }).apply()
+            if (vistos == null || !avisar) return
+
+            val reclamados = Reclamados(applicationContext)
+            games.filter { it.id !in vistos }
+                .filter { !reclamados.esReclamado(Reclamados.claveSteam(it.id)) }
+                .forEach { game ->
+                    Notificador.enviar(
+                        context = applicationContext,
+                        canal = Notificador.CANAL_GRATIS,
+                        id = "gratis-${game.id}".hashCode(),
+                        titulo = "¡Gratis! ${nombreTienda(tienda)}",
+                        texto = game.name,
+                        url = game.url
+                    )
                 }
-            }
-            .filter { !reclamados.esReclamado(Reclamados.claveSteam(it.id)) }
-            .forEach { game ->
-                Notificador.enviar(
-                    context = applicationContext,
-                    canal = Notificador.CANAL_GRATIS,
-                    id = "gratis-${game.id}".hashCode(),
-                    titulo = "¡Gratis! ${nombreTienda(game.tienda)}",
-                    texto = game.name,
-                    url = game.url
-                )
-            }
-
-        return fallos.length < 15
->>>>>>> branch 'main' of https://github.com/ItsKefren/GameAlerts
+        } catch (e: Exception) {
+            Log.e("GameAlerts", "Error consultando $tienda", e)
+        }
     }
 
     // ---------------------------------------------------------------
@@ -253,7 +247,7 @@ class GameWorker(
                 )
             }
         } catch (e: Exception) {
-            registrarFallo("ofertas", "las ofertas de Steam", e)
+            registrarFallo("ofertas", "las ofertas", e)
         }
     }
 
@@ -279,9 +273,9 @@ class GameWorker(
                         context = applicationContext,
                         canal = Notificador.CANAL_SISTEMA,
                         id = "formato-$tienda".hashCode(),
-                        titulo = "GameAlerts no puede leer $nombre",
+                        titulo = "LootRadar no puede leer $nombre",
                         texto = "Parece que $nombre cambió su página y la app ya no entiende " +
-                            "lo que responde. Puede hacer falta actualizar GameAlerts.",
+                            "lo que responde. Puede hacer falta actualizar LootRadar.",
                         url = null
                     )
                 }

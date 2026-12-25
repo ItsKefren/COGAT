@@ -22,13 +22,10 @@ class Ajustes(context: Context) {
         get() = prefs.getBoolean("avisar_gog", true)
         set(v) = prefs.edit().putBoolean("avisar_gog", v).apply()
 
-<<<<<<< HEAD
-=======
     var avisarKeys: Boolean
         get() = prefs.getBoolean("avisar_keys", true)
         set(v) = prefs.edit().putBoolean("avisar_keys", v).apply()
 
->>>>>>> branch 'main' of https://github.com/ItsKefren/GameAlerts
     /** Avisar cuando una promo "próxima" de Epic pasa a estar activa. */
     var avisarActivacion: Boolean
         get() = prefs.getBoolean("avisar_activacion", true)

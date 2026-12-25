@@ -68,7 +68,7 @@ class MainActivity : Activity() {
     // 0 = Gratis, 1 = Ofertas, 2 = Historial
     private var pestana = 0
 
-    // 0 = Todos, 1 = Epic, 2 = Steam, 3 = GOG, 4 = Keys
+    // 0 = Todos, 1 = Epic, 2 = Steam
     private var filtro = 0
 
     // Para redibujar las tarjetas solo cuando algo cambia.
@@ -190,9 +190,9 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
 
-        // El trabajo periódico queda siempre programado, aunque la app
-        // se cierre de golpe.
-        Programador.programarSegundoPlano(applicationContext)
+        // En primer plano consulta la propia app; el trabajo periódico
+        // en segundo plano se cancela para no duplicar avisos.
+        Programador.cancelarSegundoPlano(applicationContext)
 
         handler.removeCallbacks(consultaRunnable)
         handler.post(consultaRunnable)
@@ -206,6 +206,8 @@ class MainActivity : Activity() {
 
         handler.removeCallbacks(consultaRunnable)
         handler.removeCallbacks(actualizarRunnable)
+
+        Programador.programarSegundoPlano(applicationContext)
     }
 
     // ---------------------------------------------------------------
@@ -219,7 +221,8 @@ class MainActivity : Activity() {
 
     private fun actualizarDashboard() {
         val epic = state.obtenerEpicGames()
-        val steam = state.obtenerSteamGames()
+        val steam = state.obtenerSteamGames() +
+            state.obtenerExtras("GOG") + state.obtenerExtras("KEY")
         val ofertas = state.obtenerOfertas()
 
         val minimo = ajustes.descuentoMinimo
@@ -234,7 +237,7 @@ class MainActivity : Activity() {
         estadoEpic.text =
             "● Epic Games · $estadoDeEpic · ${epic.size} promociones"
         estadoSteam.text =
-            "● Steam, GOG y keys · $estadoDeSteam · ${steam.size} promociones"
+            "● Steam · $estadoDeSteam · ${steam.count { it.tienda == "STEAM" }} promociones"
         estadoEpic.setTextColor(colorEstado(estadoDeEpic))
         estadoSteam.setTextColor(colorEstado(estadoDeSteam))
 
@@ -759,7 +762,7 @@ class MainActivity : Activity() {
             val clave = Reclamados.claveSteam(g.id)
             conocidos.putIfAbsent(
                 clave,
-                EntradaReclamado(clave, "STEAM", g.name, g.image, g.url, 0L)
+                EntradaReclamado(clave, g.tienda, g.name, g.image, g.url, 0L)
             )
         }
 
@@ -773,7 +776,12 @@ class MainActivity : Activity() {
 
             encontrado ?: EntradaReclamado(
                 clave = clave,
-                plataforma = if (clave.startsWith("epic_")) "EPIC" else "STEAM",
+                plataforma = when {
+                    clave.startsWith("epic_") -> "EPIC"
+                    "gog-" in clave -> "GOG"
+                    "key-" in clave -> "KEY"
+                    else -> "STEAM"
+                },
                 name = "Juego reclamado",
                 image = "",
                 url = "",
@@ -784,6 +792,8 @@ class MainActivity : Activity() {
                 when (filtro) {
                     1 -> it.plataforma == "EPIC"
                     2 -> it.plataforma == "STEAM"
+                    3 -> it.plataforma == "GOG"
+                    4 -> it.plataforma == "KEY"
                     else -> true
                 }
             }
@@ -805,7 +815,7 @@ class MainActivity : Activity() {
         )
 
         lista.forEach { entrada ->
-            val tienda = if (entrada.plataforma == "EPIC") "Epic Games" else "Steam"
+            val tienda = nombreTienda(entrada.plataforma)
 
             val cuando = if (entrada.fecha > 0L) {
                 "reclamado el ${formatearMillis(entrada.fecha)}"

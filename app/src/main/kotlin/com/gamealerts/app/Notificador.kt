@@ -16,12 +16,8 @@ object Notificador {
 
     const val CANAL_GRATIS = "gratis_v2"
     const val CANAL_RECORDATORIOS = "game_alerts_reminders"
-<<<<<<< HEAD
-    const val CANAL_OFERTAS = "game_alerts_deals"
-    const val CANAL_SISTEMA = "game_alerts_system"
-=======
     const val CANAL_OFERTAS = "ofertas_v2"
->>>>>>> branch 'main' of https://github.com/ItsKefren/GameAlerts
+    const val CANAL_SISTEMA = "game_alerts_system"
 
     /** Seguro de llamar varias veces. */
     fun crearCanales(context: Context) {
@@ -65,7 +61,7 @@ object Notificador {
                 "Estado de la app",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Avisos si GameAlerts no puede leer una tienda"
+                description = "Avisos si LootRadar no puede leer una tienda"
             }
         )
     }

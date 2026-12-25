@@ -3,13 +3,8 @@
     <string name="app_name">LootRadar</string>
 
     <!-- Encabezado -->
-<<<<<<< HEAD
-    <string name="app_label">GAMEALERTS</string>
-    <string name="version">V 3.1</string>
-=======
     <string name="app_label">LOOTRADAR</string>
-    <string name="version">V 4.0</string>
->>>>>>> branch 'main' of https://github.com/ItsKefren/GameAlerts
+    <string name="version">V 3.1</string>
     <string name="hero_kicker">MONITOR DE PROMOCIONES</string>
     <string name="hero_title">Juegos gratis. Cero oportunidades perdidas.</string>
     <string name="preparando_monitor">Preparando monitor…</string>
@@ -33,9 +28,8 @@
     <string name="filtro_steam">Steam</string>
     <string name="filtro_gog">GOG</string>
 
-    <string name="filtro_gog">GOG</string>
-    <string name="filtro_keys">Keys</string>
-
     <!-- Pie -->
     <string name="pie">LOOTRADAR • TU CENTRO DE JUEGOS</string>
+    <string name="filtro_gog">GOG</string>
+    <string name="filtro_keys">Keys</string>
 </resources>

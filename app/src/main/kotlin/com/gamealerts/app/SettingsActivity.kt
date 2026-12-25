@@ -89,11 +89,6 @@ class SettingsActivity : Activity() {
             ) { ajustes.avisarSteam = it }
 
             separador(tarjeta)
-            interruptor(tarjeta, "GOG", "Avisar de juegos regalados en GOG.", ajustes.avisarGog) { ajustes.avisarGog = it }
-            separador(tarjeta)
-            interruptor(tarjeta, "Keys gratis", "Keys, DLC y regalos para PC (vía GamerPower.com).", ajustes.avisarKeys) { ajustes.avisarKeys = it }
-
-            separador(tarjeta)
 
             interruptor(
                 tarjeta,
@@ -101,6 +96,8 @@ class SettingsActivity : Activity() {
                 "Avisar de juegos gratis en GOG.",
                 ajustes.avisarGog
             ) { ajustes.avisarGog = it }
+            separador(tarjeta)
+            interruptor(tarjeta, "Keys gratis", "Keys, DLC y regalos para PC (vía GamerPower.com).", ajustes.avisarKeys) { ajustes.avisarKeys = it }
 
             separador(tarjeta)
 

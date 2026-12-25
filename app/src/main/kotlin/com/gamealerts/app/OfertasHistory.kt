@@ -29,7 +29,7 @@ class OfertasHistory(context: Context) {
         }
 
         preferences.edit()
-            .putStringSet("vistas", todas.map { clave(it) }.toSet() + if (vistas.size < 3000) vistas else emptySet())
+            .putStringSet("vistas", todas.map { clave(it) }.toSet())
             .putBoolean("inicializado", true)
             .apply()
 

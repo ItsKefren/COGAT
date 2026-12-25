@@ -1,23 +1,6 @@
 package com.gamealerts.app
 
 import org.json.JSONArray
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-
-object Red {
-    fun leer(address: String): String {
-        val c = URL(address).openConnection() as HttpURLConnection
-        c.connectTimeout = 15000
-        c.readTimeout = 15000
-        c.setRequestProperty("User-Agent", "LootRadar/4.0 (Android)")
-        try {
-            return c.inputStream.bufferedReader().use { it.readText() }
-        } finally {
-            c.disconnect()
-        }
-    }
-}
 
 fun nombreTienda(t: String) = when (t) {
     "EPIC" -> "Epic Games"
@@ -26,30 +9,10 @@ fun nombreTienda(t: String) = when (t) {
     else -> "Steam"
 }
 
-/** Juegos de pago que GOG está regalando (100 % de descuento). */
-object GogApi {
-    fun getFreeGames(): List<SteamGame> {
-        val products = JSONObject(Red.leer(
-            "https://catalog.gog.com/v1/catalog?limit=48&price=between:0,0&discounted=eq:true" +
-                "&productType=in:game,pack&countryCode=CO&locale=en-US&currencyCode=USD"
-        )).getJSONArray("products")
-
-        return (0 until products.length()).map { i ->
-            val p = products.getJSONObject(i)
-            val id = "gog-" + p.getString("id")
-            SteamGame(
-                id, id, p.getString("title"), p.optString("coverHorizontal"),
-                p.optString("storeLink", "https://www.gog.com/en/game/" + p.optString("slug")),
-                "GOG"
-            )
-        }
-    }
-}
-
 /** Keys, DLC y regalos para PC. Datos de GamerPower.com. */
 object KeysApi {
     fun getGiveaways(): List<SteamGame> {
-        val text = Red.leer("https://www.gamerpower.com/api/giveaways?platform=pc").trim()
+        val text = Http.leerTexto("https://www.gamerpower.com/api/giveaways?platform=pc").trim()
         // Sin regalos activos, la API responde con un objeto en vez de una lista.
         if (!text.startsWith("[")) return emptyList()
         val array = JSONArray(text)
@@ -57,10 +20,8 @@ object KeysApi {
         return (0 until array.length()).map { i ->
             val g = array.getJSONObject(i)
             val id = "key-" + g.getString("id")
-            SteamGame(
-                id, id, g.getString("title"), g.optString("image"),
-                g.optString("open_giveaway_url"), "KEY"
-            )
+            SteamGame(id, id, g.getString("title"), g.optString("image"),
+                g.optString("open_giveaway_url"), "KEY")
         }
     }
 }
@@ -74,7 +35,7 @@ object DealsApi {
 
         for ((storeId, tienda) in tiendas) {
             for (page in 0..2) {
-                val array = JSONArray(Red.leer(
+                val array = JSONArray(Http.leerTexto(
                     "https://www.cheapshark.com/api/1.0/deals?storeID=$storeId" +
                         "&sortBy=Savings&onSale=1&pageSize=60&pageNumber=$page"
                 ))
@@ -100,7 +61,6 @@ object DealsApi {
                         tienda = tienda
                     ))
                 }
-                // Ya no quedan descuentos del 90 % en las páginas siguientes.
                 if (array.length() < 60 || menor < 90) break
             }
         }

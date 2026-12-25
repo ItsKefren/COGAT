@@ -122,7 +122,6 @@ class MonitorState(context: Context) {
             item.put("name", game.name)
             item.put("image", game.image)
             item.put("url", game.url)
-            item.put("tienda", game.tienda)
 
             array.put(item)
         }
@@ -176,8 +175,7 @@ class MonitorState(context: Context) {
                     packageId = item.optString("packageId"),
                     name = item.optString("name"),
                     image = item.optString("image"),
-                    url = item.optString("url"),
-                    tienda = item.optString("tienda", "STEAM")
+                    url = item.optString("url")
                 )
             )
         }
@@ -227,6 +225,23 @@ class MonitorState(context: Context) {
 
     fun obtenerUltimaConsulta(): Long =
         prefs.getLong("ultima_consulta", 0L)
+
+    /** Juegos de GOG y keys, para mostrarlos junto a los de Steam. */
+    fun guardarExtras(tienda: String, games: List<SteamGame>) {
+        val array = org.json.JSONArray()
+        games.forEach {
+            array.put(org.json.JSONArray(listOf(it.id, it.name, it.image, it.url)))
+        }
+        prefs.edit().putString("extras_$tienda", array.toString()).apply()
+    }
+
+    fun obtenerExtras(tienda: String): List<SteamGame> {
+        val array = org.json.JSONArray(prefs.getString("extras_$tienda", null) ?: "[]")
+        return (0 until array.length()).map { i ->
+            val g = array.getJSONArray(i)
+            SteamGame(g.getString(0), g.getString(0), g.getString(1), g.getString(2), g.getString(3), tienda)
+        }
+    }
 
     fun guardarOfertas(deals: List<SteamDeal>) {
         val array = JSONArray()
