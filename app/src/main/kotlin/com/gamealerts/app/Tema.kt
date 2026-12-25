@@ -20,7 +20,10 @@ object Tema {
 
     private fun recorrer(v: View, sobreColor: Boolean) {
         var encima = sobreColor
-        val fondo = v.background
+        // Las tarjetas usan RippleDrawable: el color está en su primera capa.
+        val original = v.background
+        val fondo = if (original is android.graphics.drawable.LayerDrawable && original.numberOfLayers > 0)
+            original.getDrawable(0) else original
         if (v.tag != "flotante") {
             if (fondo is ColorDrawable) {
                 if (esOscuro(fondo.color)) v.setBackgroundColor(claro(fondo.color))

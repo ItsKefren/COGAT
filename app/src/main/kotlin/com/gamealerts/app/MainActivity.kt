@@ -123,6 +123,7 @@ class MainActivity : Activity() {
 
         oscuroActual = ajustes.modoOscuro
         conectarVistas()
+        agregarBuscador()
         Tema.botonArriba(this)
         Notificador.crearCanales(this)
         solicitarPermisoNotificaciones()
@@ -131,6 +132,38 @@ class MainActivity : Activity() {
     }
 
     private var oscuroActual = true
+
+    private var busqueda = ""
+
+    private fun coincide(nombre: String) = nombre.contains(busqueda, ignoreCase = true)
+
+    /** Queda fuera de la lista para no perder el foco cuando esta se redibuja. */
+    private fun agregarBuscador() {
+        val campo = android.widget.EditText(this).apply {
+            hint = "Buscar juego…"
+            textSize = 15f
+            isSingleLine = true
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.parseColor("#8A849C"))
+            background = Ui.fondoRedondeado(Ui.SUPERFICIE, dp(14).toFloat())
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: android.text.Editable?) {
+                    busqueda = s.toString().trim()
+                    refrescar()
+                }
+            })
+        }
+        val padre = contenedor.parent as android.view.ViewGroup
+        // Evita que el teclado se abra solo al entrar.
+        padre.isFocusableInTouchMode = true
+        padre.addView(campo, padre.indexOfChild(contenedor), LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(12) })
+    }
 
     private fun conectarVistas() {
         estadoMonitor = findViewById(R.id.txt_estado_monitor)
@@ -416,6 +449,8 @@ class MainActivity : Activity() {
             else -> lista.filter { it.plataforma != "KEY" }
         }
 
+        lista = lista.filter { coincide(it.nombre) }
+
         // Los reclamados van al final (o se ocultan).
         val (hechos, pendientes) = lista.partition {
             !it.proxima && reclamados.esReclamado(it.clave)
@@ -563,7 +598,7 @@ class MainActivity : Activity() {
         val minimo = ajustes.descuentoMinimo
         val tiendaElegida = listOf(null, "EPIC", "STEAM", "GOG").getOrNull(filtro)
         val visibles = ofertas
-            .filter { it.discount >= minimo && (tiendaElegida == null || it.tienda == tiendaElegida) }
+            .filter { coincide(it.name) && it.discount >= minimo && (tiendaElegida == null || it.tienda == tiendaElegida) }
             .sortedWith(compareBy<SteamDeal> { listOf("EPIC", "STEAM", "GOG").indexOf(it.tienda) }
                 .thenByDescending { state.ofertaNueva(it.id) }
                 .thenByDescending { it.discount })
@@ -581,6 +616,8 @@ class MainActivity : Activity() {
         if (visibles.isEmpty()) {
             mostrarVacio(
                 when {
+                    busqueda.isNotEmpty() -> "Sin resultados para «$busqueda»."
+
                     state.fallosDeFormato("ofertas") > 0 ->
                         "No se pudieron leer las ofertas de Steam.\nPuede que Steam haya cambiado su página: busca una actualización de GameAlerts."
 
@@ -654,13 +691,14 @@ class MainActivity : Activity() {
     private fun mostrarHistorial() {
         val todas = historial.obtener()
 
-        val lista = when (filtro) {
+        val porTienda = when (filtro) {
             1 -> todas.filter { it.plataforma == "EPIC" }
             2 -> todas.filter { it.plataforma == "STEAM" }
             3 -> todas.filter { it.plataforma == "GOG" }
             4 -> todas.filter { it.plataforma == "KEY" }
             else -> todas
         }
+        val lista = porTienda.filter { coincide(it.name) }
 
         if (lista.isEmpty()) {
             mostrarVacio(
@@ -828,6 +866,7 @@ class MainActivity : Activity() {
                     else -> true
                 }
             }
+            .filter { coincide(it.name) }
             .sortedByDescending { it.fecha }
 
         if (lista.isEmpty()) {
