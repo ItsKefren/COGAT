@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LootRadar</string>
+    <string name="app_name">COGAT</string>
 
     <!-- Encabezado -->
-    <string name="app_label">LOOTRADAR</string>
-    <string name="version">V 4.2</string>
+    <string name="app_label">COGAT</string>
+    <string name="version">V 5.0</string>
     <string name="hero_kicker">MONITOR DE PROMOCIONES</string>
     <string name="hero_title">Juegos gratis. Cero oportunidades perdidas.</string>
     <string name="preparando_monitor">Preparando monitor…</string>
@@ -29,7 +29,7 @@
     <string name="filtro_gog">GOG</string>
 
     <!-- Pie -->
-    <string name="pie">LOOTRADAR • TU CENTRO DE JUEGOS</string>
+    <string name="pie">COGAT • TU CENTRO DE JUEGOS</string>
     <string name="filtro_gog">GOG</string>
     <string name="filtro_keys">Keys</string>
 </resources>

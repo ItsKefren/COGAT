@@ -1,9 +1,15 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-<path  android:pathData="M54,54 L54,24 A30,30 0 0 1 80,39 Z" android:fillColor="#5538E8C6" />
-<path  android:pathData="M35,54a19,19 0 1 0 38,0a19,19 0 1 0 -38,0" android:strokeColor="#665CF2D6" android:strokeWidth="1.5" android:strokeLineCap="round" />
-<path android:name="g_path" android:pathData="M80,39 A30,30 0 1 1 54,24" android:strokeColor="#5CF2D6" android:strokeWidth="5" android:strokeLineCap="round" />
-<path  android:pathData="M54,54 L80,39" android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round" />
-<group android:name="pad" android:pivotX="54" android:pivotY="54"><path  android:pathData="M54,43 L65,54 L54,65 L43,54 Z" android:fillColor="#FFC857" /><path  android:pathData="M54,49 L59,54 L54,59 L49,54 Z" android:fillColor="#FFF1C9" /></group>
-<group android:name="bell" android:pivotX="70" android:pivotY="66"><path  android:pathData="M66,68a4,4 0 1 0 8,0a4,4 0 1 0 -8,0" android:fillColor="#FF5C8A" /></group>
-<group android:name="sparkle" android:pivotX="38" android:pivotY="40"><path  android:pathData="M35,40a3,3 0 1 0 6,0a3,3 0 1 0 -6,0" android:fillColor="#FFFFFF" /></group>
+<group android:scaleX="0.76" android:scaleY="0.76" android:pivotX="54" android:pivotY="54">
+<path android:pathData="M25,60a25,25 0 1 0 50,0a25,25 0 1 0 -50,0" android:fillColor="#12303A" />
+<path android:pathData="M50,60 L50,35 A25,25 0 0 1 72,48 Z" android:fillColor="#1F6F66" />
+<path android:name="g_path" android:pathData="M25,60a25,25 0 1 0 50,0a25,25 0 1 0 -50,0" android:strokeColor="#5CF2D6" android:strokeWidth="3" android:strokeLineCap="round" />
+<path android:pathData="M37,60a13,13 0 1 0 26,0a13,13 0 1 0 -26,0" android:strokeColor="#3A8F86" android:strokeWidth="1.5" android:strokeLineCap="round" />
+<group android:name="pad" android:pivotX="54" android:pivotY="54"><path android:pathData="M50,60 L72,48" android:strokeColor="#5CF2D6" android:strokeWidth="2" android:strokeLineCap="round" /></group>
+<path android:pathData="M24,88 L82,22" android:strokeColor="#FFC857" android:strokeWidth="4" android:strokeLineCap="round" />
+<path android:pathData="M27,85 L34,77" android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" />
+<path android:pathData="M82,22 C88,34 76,46 63,64" android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:strokeLineCap="round" />
+<path android:pathData="M63,64 v5 a4,4 0 0 1 -8,0" android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" />
+<group android:name="bell" android:pivotX="54" android:pivotY="54"><path android:pathData="M34,52a4,4 0 1 0 8,0a4,4 0 1 0 -8,0M56.5,74a3.5,3.5 0 1 0 7.0,0a3.5,3.5 0 1 0 -7.0,0" android:fillColor="#FF4D5E" /></group>
+<group android:name="sparkle" android:pivotX="54" android:pivotY="54"><path android:pathData="M38.5,71a3.5,3.5 0 1 0 7.0,0a3.5,3.5 0 1 0 -7.0,0M50,45a3,3 0 1 0 6,0a3,3 0 1 0 -6,0" android:fillColor="#FFD93D" /></group>
+</group>
 </vector>

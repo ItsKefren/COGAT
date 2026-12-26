@@ -1,0 +1,1 @@
+5.0: first release as COGAT, GPL-3.0.
