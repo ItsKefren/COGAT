@@ -30,6 +30,5 @@
 
     <!-- Pie -->
     <string name="pie">COGAT • TU CENTRO DE JUEGOS</string>
-    <string name="filtro_gog">GOG</string>
     <string name="filtro_keys">Keys</string>
 </resources>
