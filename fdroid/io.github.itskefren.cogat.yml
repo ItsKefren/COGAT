@@ -16,8 +16,7 @@ Builds:
     versionCode: 7
     commit: v5.0
     subdir: app
-    gradle:
-      - yes
+    gradle: yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
