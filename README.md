@@ -1,26 +1,50 @@
-# COGAT — Catch One Game At a Time
+<div align="center">
 
-<img src="fastlane/metadata/android/es-ES/images/icon.png" width="120" alt="Logo de COGAT">
+<img src="fastlane/metadata/android/es-ES/images/icon.png" width="140" alt="Logo de COGAT">
 
-App de Android que avisa de juegos gratis, keys y grandes descuentos en Steam, Epic Games y GOG.
+# COGAT
 
-• Juegos gratis de Epic Games, Steam y GOG
-• Keys, DLC y regalos para PC (datos de GamerPower.com)
-• Ofertas de 90 % o más (datos de CheapShark)
-• Notificaciones, buscador, historial y lista de reclamados
-• Modo claro y oscuro
+**Catch One Game At a Time**
+
+Pesca juegos gratis, keys y grandes descuentos antes de que se acaben.
+
+[![Última versión](https://img.shields.io/github/v/release/ItsKefren/COGAT?label=versi%C3%B3n)](https://github.com/ItsKefren/COGAT/releases/latest)
+![Android 8+](https://img.shields.io/badge/Android-8.0%2B-3DDC84)
+[![Licencia GPL-3.0](https://img.shields.io/badge/licencia-GPL--3.0-blue)](LICENSE)
+
+### [⬇ Descargar el APK](https://github.com/ItsKefren/COGAT/releases/latest)
+
+</div>
+
+## Qué hace
+
+| | |
+|---|---|
+| 🎮 **Juegos gratis** | Epic Games, Steam y GOG, separados por tienda |
+| 🔑 **Keys** | Keys, DLC y regalos para PC |
+| 🔥 **Ofertas** | Descuentos de 90 % o más |
+| 🔔 **Avisos** | Notificaciones, con silencio nocturno opcional |
+| 🔎 **Organización** | Buscador, historial y juegos reclamados |
+| 🌗 **Apariencia** | Modo claro y oscuro |
 
 Sin anuncios, sin cuentas y sin rastreadores.
 
+## Instalar
+
+1. Descarga el APK desde [Releases](https://github.com/ItsKefren/COGAT/releases/latest).
+2. Ábrelo y permite instalar desde tu navegador.
+
+Para recibir actualizaciones, añade `https://github.com/ItsKefren/COGAT` en [Obtainium](https://github.com/ImranR98/Obtainium).
+
+> Android revisa las ofertas cada 15 minutos o más. Para que los avisos no se retrasen, quita la restricción de batería a la app.
+
+## Fuentes de datos
+
+Epic Games, Steam, GOG, [GamerPower](https://www.gamerpower.com) (keys) y [CheapShark](https://www.cheapshark.com) (ofertas).
+
 ## Compilar
 
-Con JDK 17 y Gradle 8.13: `gradle assembleDebug`. También se puede abrir con CodeAssist.
-
-## Estructura
-
-- `app/`: código de la aplicación y pruebas
-- `fastlane/`: textos e icono para F-Droid
-- `fdroid/`: receta para enviar a fdroiddata
+Con JDK 17, el SDK de Android y Gradle 8.13: `gradle assembleDebug`.
 
 ## Licencia
 

@@ -1,3 +1,6 @@
+## 5.0.1
+- Primera versión publicada como APK firmado.
+
 ## 5.0
 - Ahora se llama COGAT, con nuevo logo y licencia GPL-3.0.
 - Nuevo identificador y compilación con Gradle.

@@ -11,11 +11,25 @@ android {
         applicationId = "io.github.itskefren.cogat"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "5.0"
+        versionCode = 8
+        versionName = "5.0.1"
+    }
+    // La firma solo se aplica si existe la clave (en GitHub Actions).
+    // Sin ella, como en F-Droid, el APK sale sin firmar.
+    val clave = System.getenv("KEYSTORE_FILE")
+    signingConfigs {
+        if (clave != null) create("release") {
+            storeFile = file(clave)
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = "cogat"
+            keyPassword = System.getenv("KEYSTORE_PASSWORD")
+        }
     }
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            if (clave != null) signingConfig = signingConfigs.getByName("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
