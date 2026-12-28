@@ -1,14 +1,12 @@
-Categories:
-  - Games
-License: GPL-3.0-only
-SourceCode: https://github.com/ItsKefren/COGAT
-IssueTracker: https://github.com/ItsKefren/COGAT/issues
-
-AutoName: COGAT
-
 AntiFeatures:
   NonFreeNet:
     en-US: Depends on Steam, Epic Games, GOG, CheapShark and GamerPower services.
+Categories:
+  - Game Helper
+License: GPL-3.0-only
+SourceCode: https://github.com/ItsKefren/COGAT
+IssueTracker: https://github.com/ItsKefren/COGAT/issues
+AutoName: COGAT
 
 RepoType: git
 Repo: https://github.com/ItsKefren/COGAT.git
