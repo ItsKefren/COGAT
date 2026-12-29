@@ -1,3 +1,7 @@
+## 5.0.2
+- Historial ya no queda cortado y el buscador tiene más separación.
+- Se muestra el estado de GOG.
+
 ## 5.0.1
 - Primera versión publicada como APK firmado.
 

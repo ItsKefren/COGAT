@@ -162,7 +162,7 @@ class MainActivity : Activity() {
         padre.isFocusableInTouchMode = true
         padre.addView(campo, padre.indexOfChild(contenedor), LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = dp(12) })
+        ).apply { bottomMargin = dp(12); topMargin = dp(14) })
     }
 
     private fun conectarVistas() {
@@ -273,6 +273,9 @@ class MainActivity : Activity() {
 
         estadoEpic.text =
             "● Epic Games · $estadoDeEpic · ${epic.size} promociones"
+        findViewById<TextView>(R.id.txt_estado_gog).text =
+            "● GOG · ${state.obtenerExtras("GOG").size} promociones"
+
         estadoSteam.text =
             "● Steam · $estadoDeSteam · ${steam.count { it.tienda == "STEAM" }} promociones"
         estadoEpic.setTextColor(colorEstado(estadoDeEpic))
