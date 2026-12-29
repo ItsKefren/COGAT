@@ -1,3 +1,6 @@
+## 5.1
+- Cabecera compacta, tarjetas de 25 en 25 y keys sin repetidos.
+
 ## 5.0.2
 - Historial ya no queda cortado y el buscador tiene más separación.
 - Se muestra el estado de GOG.

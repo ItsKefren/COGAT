@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.itskefren.cogat"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "5.0.2"
+        versionCode = 10
+        versionName = "5.1"
     }
     // La firma solo se aplica si existe la clave (en GitHub Actions).
     // Sin ella, como en F-Droid, el APK sale sin firmar.

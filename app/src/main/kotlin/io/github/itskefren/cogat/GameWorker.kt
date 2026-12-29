@@ -177,7 +177,13 @@ class GameWorker(
             if (vistos == null || !avisar) return
 
             val reclamados = Reclamados(applicationContext)
-            games.filter { it.id !in vistos }
+            val estado = MonitorState(applicationContext)
+            val yaAvisados = if (tienda != "KEY") emptySet() else
+                (estado.obtenerEpicGames().filter { !it.upcoming }.map { it.name } +
+                    estado.obtenerSteamGames().map { it.name } +
+                    estado.obtenerExtras("GOG").map { it.name }).map { tituloBase(it) }.toSet()
+
+            games.filter { it.id !in vistos && tituloBase(it.name) !in yaAvisados }
                 .filter { !reclamados.esReclamado(Reclamados.claveSteam(it.id)) }
                 .forEach { game ->
                     Notificador.enviar(

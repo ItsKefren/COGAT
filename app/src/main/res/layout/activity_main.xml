@@ -66,31 +66,12 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_hero"
             android:orientation="vertical"
-            android:padding="22dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.1"
-                android:text="@string/hero_kicker"
-                android:textColor="#D9CEFF"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="@string/hero_title"
-                android:textColor="@color/text_primary"
-                android:textSize="24sp"
-                android:textStyle="bold" />
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/txt_estado_monitor"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
                 android:text="@string/preparando_monitor"
                 android:textColor="#E6DFFF"
                 android:textSize="14sp" />
@@ -134,8 +115,8 @@
             <TextView
                 android:id="@+id/btn_actualizar"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="16dp"
+                android:layout_height="42dp"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/bg_button"
                 android:clickable="true"
                 android:focusable="true"

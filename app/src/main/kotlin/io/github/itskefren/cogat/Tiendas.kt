@@ -9,6 +9,13 @@ fun nombreTienda(t: String) = when (t) {
     else -> "Steam"
 }
 
+/** Título sin la tienda ni «Giveaway», para reconocer el mismo juego. */
+fun tituloBase(nombre: String) = nombre
+    .replace(Regex("\\(.*?\\)"), "")
+    .replace(Regex("(?i)\\b(key|giveaway)\\b"), "")
+    .lowercase()
+    .filter { it.isLetterOrDigit() }
+
 /** Keys, DLC y regalos para PC. Datos de GamerPower.com. */
 object KeysApi {
     fun getGiveaways(): List<SteamGame> {

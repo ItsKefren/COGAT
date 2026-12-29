@@ -16,6 +16,15 @@ Pesca juegos gratis, keys y grandes descuentos antes de que se acaben.
 
 </div>
 
+<div align="center">
+
+<img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/1_gratis.jpg" width="24%" alt="Juegos gratis">
+<img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/2_ofertas.jpg" width="24%" alt="Ofertas">
+<img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/3_ajustes.jpg" width="24%" alt="Ajustes">
+<img src="fastlane/metadata/android/es-ES/images/phoneScreenshots/4_claro.jpg" width="24%" alt="Modo claro">
+
+</div>
+
 ## Qué hace
 
 | | |

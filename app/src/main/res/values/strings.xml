@@ -4,7 +4,7 @@
 
     <!-- Encabezado -->
     <string name="app_label">COGAT</string>
-    <string name="version">V 5.0.2</string>
+    <string name="version">V 5.1</string>
     <string name="hero_kicker">MONITOR DE PROMOCIONES</string>
     <string name="hero_title">Juegos gratis. Cero oportunidades perdidas.</string>
     <string name="preparando_monitor">Preparando monitor…</string>

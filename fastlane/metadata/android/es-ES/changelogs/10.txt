@@ -1,0 +1,1 @@
+5.1: cabecera compacta, carga por partes y sin repetidos.

@@ -259,7 +259,12 @@ class MainActivity : Activity() {
     private fun actualizarDashboard() {
         val epic = state.obtenerEpicGames()
         val steam = state.obtenerSteamGames() +
-            state.obtenerExtras("GOG") + state.obtenerExtras("KEY")
+            state.obtenerExtras("GOG") + state.obtenerExtras("KEY").filter { key ->
+                val base = tituloBase(key.name)
+                epic.none { tituloBase(it.name) == base } &&
+                    (state.obtenerSteamGames() + state.obtenerExtras("GOG"))
+                        .none { tituloBase(it.name) == base }
+            }
         val ofertas = state.obtenerOfertas()
 
         val minimo = ajustes.descuentoMinimo
@@ -356,12 +361,46 @@ class MainActivity : Activity() {
 
         contenedor.removeAllViews()
 
+        // Al cambiar de sección, filtro o búsqueda se vuelve a las primeras 25.
+        val vista = "$pestana/$filtro/$busqueda"
+        if (vista != vistaActual) {
+            vistaActual = vista
+            limites.clear()
+        }
+
         when (pestana) {
             0 -> mostrarGratis(epic, steam)
             1 -> mostrarOfertas(ofertas)
             2 -> mostrarReclamados(epic, steam)
             else -> mostrarHistorial()
         }
+    }
+
+    private var vistaActual = ""
+    private val limites = mutableMapOf<String, Int>()
+
+    /** Pinta las tarjetas de 25 en 25. */
+    private fun <T> porPartes(clave: String, lista: List<T>, pintar: (T) -> Unit) {
+        val limite = limites[clave] ?: 25
+        lista.take(limite).forEach(pintar)
+        if (lista.size <= limite) return
+
+        contenedor.addView(
+            texto("Ver ${minOf(25, lista.size - limite)} más  ·  faltan ${lista.size - limite}", "#B9A5FF", 14f, negrita = true)
+                .apply {
+                    gravity = Gravity.CENTER
+                    setPadding(dp(12), dp(14), dp(12), dp(14))
+                    background = Ui.fondoRedondeado("#1D192B", dp(14).toFloat())
+                    isClickable = true
+                    setOnClickListener {
+                        limites[clave] = limite + 25
+                        refrescar()
+                    }
+                },
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(16) }
+        )
     }
 
     private fun estilizarControles() {
@@ -480,7 +519,7 @@ class MainActivity : Activity() {
             .toSortedMap(compareBy { listOf("EPIC", "STEAM", "GOG", "KEY").indexOf(it) })
             .forEach { (tienda, juegos) ->
                 encabezado(tienda, juegos.size)
-                juegos.forEach { agregarTarjetaGratis(it) }
+                porPartes(tienda, juegos) { agregarTarjetaGratis(it) }
             }
     }
 
@@ -634,12 +673,9 @@ class MainActivity : Activity() {
             return
         }
 
-        var anterior = ""
-        visibles.forEach { oferta ->
-            if (oferta.tienda != anterior) {
-                anterior = oferta.tienda
-                encabezado(anterior, visibles.count { it.tienda == anterior })
-            }
+        visibles.groupBy { it.tienda }.forEach { (tienda, grupo) ->
+        encabezado(tienda, grupo.size)
+        porPartes(tienda, grupo) { oferta ->
             val (tarjeta, cuerpo) = crearTarjeta(oferta.image, 140, oferta.url)
 
             val fila = LinearLayout(this).apply {
@@ -685,6 +721,7 @@ class MainActivity : Activity() {
 
             agregarAlContenedor(tarjeta)
         }
+        }
     }
 
     // ---------------------------------------------------------------
@@ -718,7 +755,7 @@ class MainActivity : Activity() {
             ).apply { setPadding(0, 0, 0, dp(12)) }
         )
 
-        lista.forEach { entrada ->
+        porPartes("lista", lista) { entrada ->
             val clave = if (entrada.plataforma == "EPIC") {
                 Reclamados.claveEpic(entrada.id)
             } else {
@@ -887,7 +924,7 @@ class MainActivity : Activity() {
             ).apply { setPadding(0, 0, 0, dp(12)) }
         )
 
-        lista.forEach { entrada ->
+        porPartes("lista", lista) { entrada ->
             val tienda = nombreTienda(entrada.plataforma)
 
             val cuando = if (entrada.fecha > 0L) {
